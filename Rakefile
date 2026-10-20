@@ -14,7 +14,12 @@ task :examples do
   Dir["examples/**/*.rb"].sort.each { |path| ruby "-Ilib", path }
 end
 
-task default: [ :spec, :lint, :examples ]
+desc "Check the generated all-metric capability matrix"
+task :coverage_check do
+  ruby "script/coverage.rb", "--check"
+end
+
+task default: [ :spec, :lint, :coverage_check, :examples ]
 # 在 Bundler 构建、打标签或上传版本前，先完成验证。
 release = Rake::Task[:release]
 prerequisites = release.prerequisites.dup

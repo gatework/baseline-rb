@@ -4,6 +4,8 @@ Changes to the public contract are recorded here. Versions follow Semantic Versi
 
 ## Unreleased
 
+- Publish a reproducible 33-metric audit/generation matrix for all six adapters and the two unsupported backup platforms, including aliases, reasons and generation prerequisites. The default verification task rejects stale coverage documentation.
+
 - Plan native NX-OS SNMP protocol enable/disable while preserving users and ACLs. Activation requires verified existing access, resolved role and synchronization evidence, and compliance with the projected SNMP policy; malformed final protocol controls remain unknown.
 
 - Generate native NX-OS SSH-only corrections by disabling explicitly enabled Telnet when SSH is already enabled; preserve AAA, console and ACL configuration without inventing IOS VTY commands. Unknown feature state, partial input and conflicting SSH shutdown requirements remain blocked.

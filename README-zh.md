@@ -236,3 +236,5 @@ Huawei S 系列可按 `syntax_profile: vrp_s_series` 及完整 `user-interface v
 NX-OS 的 SSH-only 修正使用原生全局 Telnet 功能开关，需明确 SSH 已启用及 Telnet 已启用的证据；保留 AAA、控制台和 ACL，不生成 IOS 逐线命令。状态未知、部分输入或要求关闭 SSH 时受阻。参见[原生示例](examples/remediation_nxos_vty.rb)。
 
 NX-OS SNMP 原生启停保留既有用户和 ACL。启用要求 `existing_snmp_access_verified: true`、完整访问证据，以及启用后投影状态满足配置的 SNMP 策略。见[离线示例](examples/remediation_nxos_snmp_service.rb)。
+
+[全指标能力矩阵](docs/metric-coverage.md)列出 33 项指标在六个适配器及 Centec、Radware 上的审计和生成状态、前提、受阻原因及平台别名。使用 `bundle exec ruby script/coverage.rb` 更新；`bundle exec rake` 会检查文档是否与当前公开 API 一致。条件支持不代表实机验证或全目标完成。
