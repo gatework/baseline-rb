@@ -26,6 +26,7 @@ module Baseline
             invalid << entry.line
           end
         end
+        invalid.concat(entries.filter_map { |entry| entry.line if /\A\/(?:c|cfg)\/vadc(?:\s|\/|\z)/.match?(entry.text) })
         facts, sources = {}, {}
         resources = slots.filter_map do |name, slot|
           next unless slot[:address] && slot[:address] != "0.0.0.0"

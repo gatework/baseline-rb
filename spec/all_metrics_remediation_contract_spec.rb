@@ -64,7 +64,7 @@ RSpec.describe "Full metric planning boundary" do
       expect(result.checks.map(&:status)).to all(eq(:blocked))
       expect(result.audit.configuration.status).to eq(:unsupported)
       expect(result.configuration_commands).to be_empty
-      expect(Baseline::Remediation.capabilities(platform: platform).values.map { |value| value[:status] }).to all(eq(:unsupported))
+      expect(Baseline::Remediation.capabilities(platform: platform).values.map { |value| value[:status] }).to all(eq(:unsupported)) if platform == "centec"
     end
   end
 

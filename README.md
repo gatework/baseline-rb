@@ -223,12 +223,14 @@ NX-OS SNMP protocol transitions preserve existing users and ACLs. Activation req
 
 Cisco IOS/NX-OS NTP authentication transitions require explicit peer compatibility approval, complete static consumers and existing trusted material for every final association. Approved key-reference updates precede activation. See the [offline example](examples/remediation_cisco_ntp_authentication.rb) and [metric details](docs/baseline-metrics.md).
 
-The Radware adapter now audits native Alteon 31.x/32.x/33.x NTP slot configuration when the export includes its product/version header. It supports the three NTP and three Syslog target/object metrics plus TACACS endpoint/material audits; TACACS role checks retain their priority and terminal-scope limitations. Remaining metrics and command generation remain unsupported. Syslog activity requires explicit feature-logging evidence, while object audits retain configured slots separately. See the [example](examples/radware_ntp.rb) and [profile limitations](docs/baseline-metrics.md).
+The Radware adapter now audits native Alteon 31.x/32.x/33.x NTP slot configuration when the export includes its product/version header. It supports the three NTP and three Syslog target/object metrics plus TACACS endpoint/material audits; TACACS role checks retain their priority and terminal-scope limitations. Remaining audit gaps are explicit; conditional NTP slot generation is described below. Syslog activity requires explicit feature-logging evidence, while object audits retain configured slots separately. See the [example](examples/radware_ntp.rb) and [profile limitations](docs/baseline-metrics.md).
 
 See the [Alteon Syslog example](examples/radware_syslog.rb) for version-gated slot transport inheritance and explicit logging prerequisites.
 
 The [Alteon TACACS example](examples/radware_tacacs.rb) separates known server/material evidence from unresolved native authentication priority and command-role evidence.
 
-The [Alteon management example](examples/radware_management.rb) audits SSH state and protocol-specific IPv4 source restrictions while retaining unknown runtime services. SSH/SCP switches are independent; source rows for one protocol do not restrict others. Audit coverage now models 22 metrics on this adapter, including 10 partial capabilities; remaining metrics and command generation stay unsupported.
+The [Alteon management example](examples/radware_management.rb) audits SSH state and protocol-specific IPv4 source restrictions while retaining unknown runtime services. SSH/SCP switches are independent; source rows for one protocol do not restrict others. Audit coverage now models 22 metrics on this adapter, including 10 partial capabilities; remaining audit metrics and non-NTP generation stay unsupported.
 
 The [Alteon SNMP example](examples/radware_snmp.rb) checks explicit access mode and protocol-specific IPv4 restrictions. Community strings do not establish enabled state, allowed versions or complete SNMPv3 permissions.
+
+The [Alteon NTP correction example](examples/remediation_radware_ntp.rb) generates absolute primary/secondary slot edits from approved named objects. It requires an already enabled service, complete native inventory and safe transition order; candidate activation and saving remain manual.

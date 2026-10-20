@@ -241,12 +241,14 @@ NX-OS SNMP 原生启停保留既有用户和 ACL。启用要求 `existing_snmp_a
 
 Cisco IOS/NX-OS NTP 认证修正要求对端兼容性批准、完整静态关联及所有最终关联的既有可信材料；批准的 key 引用更新先于认证启用。见[离线示例](examples/remediation_cisco_ntp_authentication.rb)及[指标说明](docs/baseline-metrics.md)。
 
-Radware 适配器现支持具有产品/版本导出头的 Alteon 31.x/32.x/33.x 原生 NTP 主备槽位审计，包含 `ntp.minimum_servers`、`ntp.servers`、`ntp.associations`；Syslog 目标审计见下文；其余领域及命令生成仍未支持。见[示例](examples/radware_ntp.rb)和[配置范围说明](docs/baseline-metrics.md)。
+Radware 适配器现支持具有产品/版本导出头的 Alteon 31.x/32.x/33.x 原生 NTP 主备槽位审计，包含 `ntp.minimum_servers`、`ntp.servers`、`ntp.associations`；Syslog 目标审计见下文；其余审计领域及生成范围见能力矩阵。见[示例](examples/radware_ntp.rb)和[配置范围说明](docs/baseline-metrics.md)。
 
 Alteon 另支持 `syslog.minimum_servers`、`syslog.servers`、`syslog.destinations`，分别核查活动目标和已配置槽位。活动判定要求明确日志功能证据；协议继承和版本边界不会用默认值补齐。见[Syslog 示例](examples/radware_syslog.rb)。TACACS 支持范围见下文；其他未建模指标和命令生成仍未支持。
 
-Alteon 新增 TACACS 主备目标、材料存在性和对象审计，并提供有范围限制的认证、终端命令授权/计费检查。新版认证优先级映射尚待核验，不能仅凭 on、secbd 或 local 字段判为通过。见[TACACS 示例](examples/radware_tacacs.rb)。NTP/Syslog/TACACS 合计 13 项已有模型（含 3 项有限能力）；管理服务与来源支持见下文，其他未建模领域及配置生成仍未支持。
+Alteon 新增 TACACS 主备目标、材料存在性和对象审计，并提供有范围限制的认证、终端命令授权/计费检查。新版认证优先级映射尚待核验，不能仅凭 on、secbd 或 local 字段判为通过。见[TACACS 示例](examples/radware_tacacs.rb)。NTP/Syslog/TACACS 合计 13 项已有模型（含 3 项有限能力）；管理服务与来源支持见下文，其他未建模审计领域及生成范围见能力矩阵。
 
-Alteon 另支持 SSH 开关及有范围限制的服务、逐协议 IPv4 管理来源审计。SSH on/off 不与 SCP ena/dis 混用，Telnet/HTTP 未观测的运行状态不会当成关闭。见[管理来源示例](examples/radware_management.rb)。当前共 22 项建模指标，其中 10 项为有限能力；其余 11 项及所有配置生成仍未支持。
+Alteon 另支持 SSH 开关及有范围限制的服务、逐协议 IPv4 管理来源审计。SSH on/off 不与 SCP ena/dis 混用，Telnet/HTTP 未观测的运行状态不会当成关闭。见[管理来源示例](examples/radware_management.rb)。当前共 22 项建模指标，其中 10 项为有限能力；其余 11 项审计及 NTP 之外的配置生成仍未支持。
 
 [Alteon SNMP 示例](examples/radware_snmp.rb) 检查显式访问模式及逐协议 IPv4 来源表；社区字符串不作为开关、版本或完整 SNMPv3 权限的依据。
+
+[Alteon NTP 修正示例](examples/remediation_radware_ntp.rb) 根据批准的命名主备对象生成绝对路径更新，要求既有服务启用、原生库存完整及安全变更顺序；候选配置生效和保存仍由人工决定。

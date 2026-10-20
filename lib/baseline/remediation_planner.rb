@@ -4,6 +4,7 @@ require_relative "configuration_operation"
 require_relative "remediation_plan"
 require_relative "syslog_remediation"
 require_relative "ntp_remediation"
+require_relative "radware/ntp_remediation"
 require_relative "ntp_authentication_remediation"
 require_relative "vty_remediation"
 require_relative "access_remediation"
@@ -263,7 +264,7 @@ module Baseline
       handler = if TacacsRemediation::IDS.include?(finding.id)
         TacacsRemediation
       elsif NtpRemediation::IDS.include?(finding.id) || @renderer.source_requires_associations?(finding.id)
-        NtpRemediation
+        audit.configuration.platform == "radware" ? Radware::NtpRemediation : NtpRemediation
       else
         SyslogRemediation
       end

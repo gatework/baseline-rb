@@ -384,7 +384,7 @@ NX-OS 使用全局 default/console 登录方法，不套用 IOS 的逐线命名�
 
 解析独立的 `/c/sys/ntp`、`/cfg/sys/ntp` 上下文以及绝对叶子命令。`prisrv`、`secsrv` 分别归约为 primary、secondary 槽位，按最后声明覆盖，保持非秘密 IPv4 地址和来源行。`ntp.servers` 与数量规则仅计算明确 `on` 时的不同有效地址；`off` 返回空的活动服务器集合，保留配置对象。`0.0.0.0` 不作为服务器；缺失或损坏状态、最终地址损坏、未知 NTP 控制项保留 unknown。其他菜单的同名字段及多行引号正文不会污染 NTP 库存。
 
-`ntp.associations` 使用命名槽位身份和地址属性，描述已配置对象，不证明启用或同步。上述三项为 NTP 审计能力；Syslog 支持范围见下节，NTP 认证、源接口及其他未建模领域明确 unsupported，所有修正命令仍未开放。产品/版本门限是语法范围，不是固件或实机验收。原生槽位没有伪造 hostname，调用方如有站点或设备适用条件仍需传入真实上下文。见[离线示例](../examples/radware_ntp.rb)与 [Radware NTP 官方配置说明](https://support.radware.com/app/answers/answer_view/a_id/1017579/~/how-to-configure-ntp-service-in-alteon)。
+`ntp.associations` 使用命名槽位身份和地址属性，描述已配置对象，不证明启用或同步。上述三项为 NTP 审计能力；Syslog 支持范围见下节，NTP 认证、源接口及其他未建模领域明确 unsupported，NTP 修正范围见下节。产品/版本门限是语法范围，不是固件或实机验收。原生槽位没有伪造 hostname，调用方如有站点或设备适用条件仍需传入真实上下文。见[离线示例](../examples/radware_ntp.rb)与 [Radware NTP 官方配置说明](https://support.radware.com/app/answers/answer_view/a_id/1017579/~/how-to-configure-ntp-service-in-alteon)。
 
 ## Radware Alteon Syslog 槽位与功能状态
 
@@ -394,7 +394,7 @@ NX-OS 使用全局 default/console 登录方法，不套用 IOS 的逐线命名�
 
 全局 `proto` 仅在已确认分支（32.4.11+、32.6.1+、后续 32.x 和 33.x）解析；每槽位协议只开放有变更依据的 33.0.14+ 分支，不将该能力推定到其他 33.x 分支。显式槽位协议独立，`inherit` 和旧格式由最后全局协议补充；未声明默认时 protocol 保持缺失，请求比较该属性得到 unknown。继承属性的来源包含全局声明行。TLS 归一化为 `secure-tcp`，不声称证书或加密连接验收。
 
-8 份实际备份共 16 个槽位通过独立非秘密字段对照；缺少完整功能启用证据，所以原活动判定仍为 unknown。合成启用状态只用于离线验证，不是组织批准或真实配置变更。NTP/Syslog 合计六项审计指标；TACACS 支持范围见下节，其他未建模指标与命令生成仍未支持。见[公开示例](../examples/radware_syslog.rb)、[原生命令说明](https://support.radware.com/app/answers/answer_view/a_id/1010676/~/configuring-alteon-to-send-syslog-alert-in-case-the-configuration-was-changed)、[功能开关语义](https://support.radware.com/app/answers/answer_view/a_id/1024484/~/enable-and-disable-syslog-log-feature-)及 [33.0.14 协议变更](https://portals.radware.com/ReleaseNotes/Alteon_Release_Notes_33_0_15_0/Alteon_Release_Notes/AlteonOS-33_0_15_0-RN.1.23.html)。
+8 份实际备份共 16 个槽位通过独立非秘密字段对照；缺少完整功能启用证据，所以原活动判定仍为 unknown。合成启用状态只用于离线验证，不是组织批准或真实配置变更。NTP/Syslog 合计六项审计指标；TACACS 支持范围见下节，其他未建模审计指标仍未支持，生成范围见下节。见[公开示例](../examples/radware_syslog.rb)、[原生命令说明](https://support.radware.com/app/answers/answer_view/a_id/1010676/~/configuring-alteon-to-send-syslog-alert-in-case-the-configuration-was-changed)、[功能开关语义](https://support.radware.com/app/answers/answer_view/a_id/1024484/~/enable-and-disable-syslog-log-feature-)及 [33.0.14 协议变更](https://portals.radware.com/ReleaseNotes/Alteon_Release_Notes_33_0_15_0/Alteon_Release_Notes/AlteonOS-33_0_15_0-RN.1.23.html)。
 
 ## Radware Alteon TACACS 目标与终端 AAA
 
@@ -404,7 +404,7 @@ NX-OS 使用全局 default/console 登录方法，不套用 IOS 的逐线命名�
 
 认证的正向判定目前限于本地优先功能引入前的已确认 profile（本适配器内为 31.0.8 之前）、明确 TACACS on、有效非空目标和明确竞争 RADIUS off。31.0.8 及后续版本的发布说明证明了新增本地优先能力，但现有原生命令映射证据不足，因此即使看到 local 字段也保持认证优先级 unknown；不会产生无依据的合规或违规结论。typed `tacacs.alteon` 保留原生控制和优先级证据是否完整，不将 secbd 恢复能力或 cmap 权限级别映射当作认证方法链。
 
-cauth 与 clog 分别表示终端命令授权、命令日志。明确停用可独立证明该角色未开启；正向命令日志判定同时要求已确认的认证及命令授权。能力矩阵将认证标为 partial，并将授权/计费标为终端命令范围 partial；不证明 Web、SNMP、文件复制等路径的完整授权或审计，不证明服务器可达或恢复账号可用。其余未解析设置、竞争服务状态、材料或优先级均保留 unknown，部分输入不产生 pass。上述 NTP/Syslog/TACACS 合计 13 项有模型；管理服务与来源支持见下节，其他未建模领域及所有配置生成仍未支持。
+cauth 与 clog 分别表示终端命令授权、命令日志。明确停用可独立证明该角色未开启；正向命令日志判定同时要求已确认的认证及命令授权。能力矩阵将认证标为 partial，并将授权/计费标为终端命令范围 partial；不证明 Web、SNMP、文件复制等路径的完整授权或审计，不证明服务器可达或恢复账号可用。其余未解析设置、竞争服务状态、材料或优先级均保留 unknown，部分输入不产生 pass。上述 NTP/Syslog/TACACS 合计 13 项有模型；管理服务与来源支持见下节，其他未建模审计领域仍未支持，NTP 生成范围见下节。
 
 见[离线示例](../examples/radware_tacacs.rb)、[Radware TACACS 原生参考](https://support.radware.com/ci/okcsFattach/getFile/15732/KB-ID-2790-TACACS-in-Alteon_1-1.pdf)、[31.0.8 本地优先变更](https://portals.radware.com/ReleaseNotes/Alteon_Release_Notes_31_0_19_0/Alteon_Release_Notes/AlteonOS-31_0_19_0-RN.1.17.html)及 Radware《Command Line Interface Application Guide 32.4.2》（RDWR-ALOS-V3242_CLIAG2002，第 80–81 页，原生命令和 IPv6；只证明文档 profile，不等于实际设备验收）。
 
@@ -416,7 +416,7 @@ Telnet 和 HTTP 可通过不需 apply/save 的运行命令改变，导出未含�
 
 来源表 `/c/sys/access/mgmt/add` 按 IPv4 网络、掩码和协议集合解释。某协议没有条目时默认不受该表限制，其他协议的条目不能替代它；绑定存在也不意味着来源已收紧。对明确启用及可能启用的 SSH/Telnet/HTTPS/HTTP 分别计算来源，再比较必然允许与可能允许的并集。仅当两者相同时输出确定的来源集合；存在未限定的未知运行协议时，不把它静默排除，也不将可能暴露误报为确定偏离。`all` 在现有资料中的 HTTP 选择范围不充分，保留该部分不确定性，不能用于无依据的完整 HTTP 限制证明。
 
-重复相同条目及协议顺序可归一化；同网络但不同选择器的更新/叠加语义未核验时保持 unknown。表超过已确认的 128 行范围、坏掩码、非法协议、未建模撤销、IPv6 来源表或额外 vADC 上下文均阻止来源合规结论。空表不是 deny-all。三项管理来源能力为 IPv4 协议范围 partial，不代表其他入口、数据口/VLAN 控制或实机访问已经验证。当前共 22 项 Alteon 指标有模型，含 10 项有限能力；其余 11 项及所有配置生成仍未支持。
+重复相同条目及协议顺序可归一化；同网络但不同选择器的更新/叠加语义未核验时保持 unknown。表超过已确认的 128 行范围、坏掩码、非法协议、未建模撤销、IPv6 来源表或额外 vADC 上下文均阻止来源合规结论。空表不是 deny-all。三项管理来源能力为 IPv4 协议范围 partial，不代表其他入口、数据口/VLAN 控制或实机访问已经验证。当前共 22 项 Alteon 指标有模型，含 10 项有限能力；其余 11 项审计及 NTP 之外的配置生成仍未支持。
 
 见[离线示例](../examples/radware_management.rb)、[原生远程服务与运行状态说明](https://support.radware.com/app/answers/answer_view/a_id/16443/~/enabling-remote-access-to-alteon-device)、[逐协议来源表说明](https://support.radware.com/app/answers/answer_view/a_id/1018174/~/how-to-restrict-alteon-management-access-to-specific-networks)及 Radware CLIAG 32.4.2 第 71、81–83 页（每协议缺省放行和 SCP 权限）。
 
@@ -426,4 +426,14 @@ SNMP 访问模式从 `/c/sys/access/snmp`（或 `/cfg/`、菜单形式）的 `di
 
 `snmp.acl_bound`、`snmp.acl_restricted`、`snmp.sources` 为 IPv4 全局协议来源能力（partial），描述配置的入口限制，不证明凭据可用、流量成功或其他作用域已受限。没有 SNMP 行意味着不限制，两个半网合成全网仍不受限；表歧义、坏掩码、IPv6、容量超界和未建模撤销均保持 unknown。关闭 SNMP 不会制造空来源的合规结论；策略可通过显式启用事实控制适用条件。
 
-`snmp.versions`、`snmp.write_enabled`、`snmp.auth_priv` 仍是未完成项：不从 read-only 字样推定已建模全部 VACM 用户/视图，也不把陷阱的 SNMP 版本当成代理允许版本。所有 Alteon 修正配置仍未开放。见[离线示例](../examples/radware_snmp.rb)、[官方访问模式说明](https://support.radware.com/app/answers/answer_view/a_id/1016891/~/how-to-configure-snmp-v1-%2526-v2-on-alteon)、[逐协议来源表](https://support.radware.com/app/answers/answer_view/a_id/1018174/~/how-to-restrict-alteon-management-access-to-specific-networks)及 [SNMPv3 用户、组、访问表步骤](https://support.radware.com/app/answers/answer_view/a_id/1030361/~/how-to-configure-snmp-v3-on-alteon)。
+`snmp.versions`、`snmp.write_enabled`、`snmp.auth_priv` 仍是未完成项：不从 read-only 字样推定已建模全部 VACM 用户/视图，也不把陷阱的 SNMP 版本当成代理允许版本。Alteon NTP 之外的修正配置仍未开放。见[离线示例](../examples/radware_snmp.rb)、[官方访问模式说明](https://support.radware.com/app/answers/answer_view/a_id/1016891/~/how-to-configure-snmp-v1-%2526-v2-on-alteon)、[逐协议来源表](https://support.radware.com/app/answers/answer_view/a_id/1018174/~/how-to-restrict-alteon-management-access-to-specific-networks)及 [SNMPv3 用户、组、访问表步骤](https://support.radware.com/app/answers/answer_view/a_id/1030361/~/how-to-configure-snmp-v3-on-alteon)。
+
+## Radware Alteon NTP 主备槽位修正
+
+三项 NTP 目标规则可在完整原生配置、明确启用状态下有条件生成。批准参数必须使用 `ntp.associations`，显式指定 `identity.name: primary/secondary`、空全局 scope、`attributes.address` 和 `managed_scopes: [{}]`；地址集合规则不决定主备角色。最终必须保留非零 primary，目标必须是非零 IPv4，不能混入其他关联属性、命名作用域或额外槽位。要求 NTP 认证但无原生材料证据时受阻；不会自动开启服务或更改重同步间隔、时区等参数。
+
+原生固定容量为两个命名槽位，替换直接更新指定字段，清除批准移除的 secondary 使用零地址未配置值。每一步都检查已通过的最低服务器数量；优先选择不会暂时合并两个不同地址的更新顺序，无法维持最低数量的槽位互换需人工规划。多条目标规则共同约束最终状态，未知语法、额外 vADC 或部分输入均不生成。完整操作指纹核验后才能呈现命令，任何不支持的字段都阻止整项方案，不泄漏前半段更新。
+
+输出仅含 `/cfg/sys/ntp/prisrv`、`/cfg/sys/ntp/secsrv` 的候选字段更新。`diff`、`/cfg/dump`、`/cfg/sys/ntp/cur` 和 `/stats/sys/ntp` 在只读复查中单独列出；`apply`、`save` 只作为人工操作提示，候选配置检查不等于运行结果。激活后需重新采集完整运行配置及检查 NTP 响应/同步，未执行设备命令。离线独立槽位状态模型验证修正后通过、无关配置保留及再次零变更；不证明实际固件接受命令或时间已同步。
+
+见[可运行修正示例](../examples/remediation_radware_ntp.rb)、[官方 NTP 配置与状态命令](https://support.radware.com/app/answers/answer_view/a_id/1017579/~/how-to-configure-ntp-service-in-alteon)及 Radware CLIAG 32.4.2 第 61–62 页（主备槽位和未配置零地址）。

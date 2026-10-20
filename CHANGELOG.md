@@ -4,6 +4,8 @@ Changes to the public contract are recorded here. Versions follow Semantic Versi
 
 ## Unreleased
 
+- Generate conditional Alteon NTP corrections for approved global primary/secondary IPv4 slots on an already enabled service. Verify complete inventory, fixed capacity, joint target policies and safe transition order; retain manual candidate activation, saving and runtime validation. Additional vADC scope invalidates global NTP audit completeness.
+
 - Audit explicit Alteon SNMP access mode and partial per-protocol IPv4 restrictions using the shared native source table. Keep absent or malformed mode, unsupported scopes and ambiguous tables unknown; community and trap settings cannot establish agent versions or complete SNMPv3 permissions.
 
 - Isolate Alteon text-import PEM bodies from command and version parsing; malformed or truncated imports keep the input partial.

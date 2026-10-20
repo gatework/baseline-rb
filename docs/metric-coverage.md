@@ -15,8 +15,8 @@ All 30 default and 3 optional metrics are listed. Audit support describes modele
 | snmp.acl_bound | supported / conditional | supported / unsupported | supported / unsupported | supported / unsupported | supported / unsupported | supported / unsupported | partial / unsupported | unsupported / unsupported |
 | snmp.acl_restricted | supported / conditional | supported / unsupported | supported / unsupported | supported / unsupported | supported / unsupported | supported / unsupported | partial / unsupported | unsupported / unsupported |
 | snmp.sources | supported / conditional | supported / unsupported | supported / unsupported | supported / unsupported | supported / unsupported | supported / unsupported | partial / unsupported | unsupported / unsupported |
-| ntp.minimum_servers | supported / conditional | supported / conditional | supported / conditional | supported / conditional | supported / conditional | supported / conditional | supported / unsupported | unsupported / unsupported |
-| ntp.servers | supported / conditional | supported / conditional | supported / conditional | supported / conditional | supported / conditional | supported / conditional | supported / unsupported | unsupported / unsupported |
+| ntp.minimum_servers | supported / conditional | supported / conditional | supported / conditional | supported / conditional | supported / conditional | supported / conditional | supported / conditional | unsupported / unsupported |
+| ntp.servers | supported / conditional | supported / conditional | supported / conditional | supported / conditional | supported / conditional | supported / conditional | supported / conditional | unsupported / unsupported |
 | ntp.authentication | supported / conditional | supported / conditional | supported / conditional | supported / conditional | supported / conditional | supported / unsupported | unsupported / unsupported | unsupported / unsupported |
 | ntp.source | supported / conditional | supported / conditional | supported / conditional | supported / conditional | supported / conditional | supported / conditional | unsupported / unsupported | unsupported / unsupported |
 | syslog.minimum_servers | supported / conditional | supported / conditional | supported / conditional | supported / conditional | supported / conditional | supported / conditional | supported / unsupported | unsupported / unsupported |
@@ -39,7 +39,7 @@ All 30 default and 3 optional metrics are listed. Audit support describes modele
 | tacacs.accounting | supported / conditional | supported / unsupported | supported / unsupported | supported / conditional | unsupported / unsupported | unsupported / unsupported | partial / unsupported | unsupported / unsupported |
 | tacacs.keys | supported / unsupported | supported / unsupported | supported / unsupported | supported / unsupported | supported / unsupported | supported / unsupported | supported / unsupported | unsupported / unsupported |
 | syslog.destinations | supported / conditional | supported / conditional | supported / conditional | supported / conditional | supported / conditional | supported / conditional | supported / unsupported | unsupported / unsupported |
-| ntp.associations | supported / conditional | supported / conditional | supported / conditional | supported / conditional | supported / conditional | supported / conditional | supported / unsupported | unsupported / unsupported |
+| ntp.associations | supported / conditional | supported / conditional | supported / conditional | supported / conditional | supported / conditional | supported / conditional | supported / conditional | unsupported / unsupported |
 | tacacs.endpoints | supported / conditional | supported / unsupported | supported / unsupported | supported / unsupported | supported / unsupported | supported / unsupported | supported / unsupported | unsupported / unsupported |
 
 ## Platform aliases
@@ -315,8 +315,8 @@ Requirements below are capability-level prerequisites. A specific plan may repor
 | snmp.acl_bound | ipv4_management_protocol_scope | ipv4_management_protocol_scope | approved_acl_identity, shared_reference_evidence | - |
 | snmp.acl_restricted | ipv4_management_protocol_scope | ipv4_management_protocol_scope | approved_access_targets, shared_reference_evidence | - |
 | snmp.sources | ipv4_management_protocol_scope | ipv4_management_protocol_scope | approved_acl_identity, approved_access_targets | - |
-| ntp.minimum_servers | - | remediation_unmodeled | approved_ntp_targets | - |
-| ntp.servers | - | remediation_unmodeled | approved_ntp_associations | - |
+| ntp.minimum_servers | - | - | complete_native_ntp_inventory, existing_enabled_ntp_service, approved_named_ntp_slots, approved_global_scope, native_two_slot_capacity, supported_ipv4_slot_attributes, preserved_passing_minimum | - |
+| ntp.servers | - | - | complete_native_ntp_inventory, existing_enabled_ntp_service, approved_named_ntp_slots, approved_global_scope, native_two_slot_capacity, supported_ipv4_slot_attributes, preserved_passing_minimum | - |
 | ntp.authentication | alteon_capability_unmodeled | alteon_capability_unmodeled | ntp_key_reference_evidence | - |
 | ntp.source | alteon_capability_unmodeled | alteon_capability_unmodeled | - | - |
 | syslog.minimum_servers | - | remediation_unmodeled | approved_syslog_targets | - |
@@ -339,7 +339,7 @@ Requirements below are capability-level prerequisites. A specific plan may repor
 | tacacs.accounting | terminal_command_scope | terminal_command_scope | approved_accounting_chain | - |
 | tacacs.keys | - | remediation_unmodeled | approved_tacacs_scheme, approved_tacacs_key_material, authentication_reference_evidence, local_fallback_access_verified | - |
 | syslog.destinations | - | remediation_unmodeled | supported_resource_renderer | - |
-| ntp.associations | - | remediation_unmodeled | supported_resource_renderer | - |
+| ntp.associations | - | - | complete_native_ntp_inventory, existing_enabled_ntp_service, approved_named_ntp_slots, approved_global_scope, native_two_slot_capacity, supported_ipv4_slot_attributes, preserved_passing_minimum | - |
 | tacacs.endpoints | - | remediation_unmodeled | supported_resource_renderer, authentication_reference_evidence | - |
 
 ## centec requirements

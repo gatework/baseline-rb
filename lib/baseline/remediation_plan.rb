@@ -46,6 +46,7 @@ module Baseline
       unsupported_tacacs_options: "TACACS 目标包含当前未支持的选项，不能忽略后生成命令",
       unsupported_tacacs_port_transition: "同一备服务器地址的端口迁移尚未获得完整原生身份验证",
       tacacs_transition_would_disconnect: "命令过渡步骤会移除已引用职责的最后一个端点，需要安全迁移顺序",
+      ntp_transition_capacity_required: "固定主备槽位没有满足既有最低数量的安全变更顺序，需要人工规划过渡",
       ntp_authentication_dependency: "时间认证切换或关联变更需要完整密钥引用、已核验材料及外部对端兼容证据",
       ntp_authentication_state_required: "认证开关的当前状态尚未确定，不能假定启用或关闭",
       ntp_authentication_consumers_required: "存在未建模的 NTP 消费者或关联证据不完整，不能修改全局认证开关",

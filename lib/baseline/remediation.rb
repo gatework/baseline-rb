@@ -9,13 +9,14 @@ require_relative "cisco_ios/command_renderer"
 require_relative "cisco_nxos/command_renderer"
 require_relative "palo_alto/command_renderer"
 require_relative "hillstone/command_renderer"
+require_relative "radware/command_renderer"
 
 module Baseline
   # 同一次解析产生审计与修正意图，不接受另一份配置拼接既有报告。
   class Remediation
     RENDERERS = { "h3c" => H3c::CommandRenderer, "huawei" => Huawei::CommandRenderer,
       "cisco_ios" => CiscoIos::CommandRenderer, "cisco_nxos" => CiscoNxos::CommandRenderer,
-      "palo_alto" => PaloAlto::CommandRenderer, "hillstone" => Hillstone::CommandRenderer }.freeze
+      "palo_alto" => PaloAlto::CommandRenderer, "hillstone" => Hillstone::CommandRenderer, "radware" => Radware::CommandRenderer }.freeze
 
     # 查询的是实际生成覆盖，不将审计支持自动标记为生成支持。
     def self.capabilities(platform:)
@@ -24,7 +25,10 @@ module Baseline
       CtxParser::Immutable.copy(Audit.capabilities(platform: name).to_h do |id, capability|
         supported = capability[:status] != :unsupported && renderer.supports?(id)
         requirements = RemediationPlanner::REQUIREMENTS.fetch(id, [ "supported_rule_handler" ])
-        if supported && name == "cisco_nxos" && NxosAaaSchema::IDS.key?(id)
+        if supported && name == "radware"
+          requirements = %w[complete_native_ntp_inventory existing_enabled_ntp_service approved_named_ntp_slots approved_global_scope
+            native_two_slot_capacity supported_ipv4_slot_attributes preserved_passing_minimum]
+        elsif supported && name == "cisco_nxos" && NxosAaaSchema::IDS.key?(id)
           requirements = %w[native_management_method_syntax_profile approved_ordered_native_methods resolved_native_management_method_scope
             resolved_management_login_roles local_fallback_access_verified management_consumers_verified stable_approved_tacacs_endpoints
             existing_enabled_tacacs_feature_for_remote_methods existing_tacacs_endpoint_keys_for_remote_methods tacacs_peer_compatibility_verified_for_remote_methods]

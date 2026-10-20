@@ -80,7 +80,7 @@ RSpec.describe "Alteon native NTP evidence" do
     expect(capabilities.values.count { |value| value[:status] == :unsupported }).to eq(11)
     result = audit(checks: { "ssh.versions" => { "expected" => [ "2" ] }, "snmp.auth_priv" => { "expected" => true } })
     expect(result.findings.map(&:reason)).to eq([ :unsupported_capability, :unsupported_capability ])
-    expect(Baseline::Remediation.capabilities(platform: "radware").values.map { |value| value[:status] }).to all(eq(:unsupported))
+    expect(Baseline::Remediation.capabilities(platform: "radware").select { |_, value| value[:status] == :conditional }.keys).to match_array(%w[ntp.minimum_servers ntp.servers ntp.associations])
   end
 
   it "cannot pass from partial input or quoted command-looking data" do

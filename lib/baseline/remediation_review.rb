@@ -8,10 +8,10 @@ module Baseline
   class RemediationReview
     INSPECTION = CtxParser::Immutable.copy({ "h3c" => [ "display current-configuration" ], "huawei" => [ "display current-configuration" ],
       "cisco_ios" => [ "show running-config" ], "cisco_nxos" => [ "show running-config" ], "hillstone" => [ "show configuration" ],
-      "palo_alto" => [ "show config diff", "show config candidate" ] })
+      "palo_alto" => [ "show config diff", "show config candidate" ], "radware" => [ "diff", "/cfg/dump", "/cfg/sys/ntp/cur", "/stats/sys/ntp" ] })
     PERSISTENCE = CtxParser::Immutable.copy({ "h3c" => [ "save" ], "huawei" => [],
       "cisco_ios" => [ "copy running-config startup-config" ], "cisco_nxos" => [ "copy running-config startup-config" ],
-      "hillstone" => [ "save" ], "palo_alto" => [ "commit" ] })
+      "hillstone" => [ "save" ], "palo_alto" => [ "commit" ], "radware" => [ "apply", "save" ] })
     RUNTIME = CtxParser::Immutable.copy({ "ntp" => "time_synchronization_and_peer_authentication", "syslog" => "receiver_delivery",
       "snmp" => "nms_read_notify_and_denied_write", "ssh" => "management_access_and_recovery", "management" => "management_access_and_recovery",
       "services" => "management_access_and_recovery", "tacacs" => "aaa_roles_and_local_fallback" })
@@ -31,7 +31,8 @@ module Baseline
       end
       CtxParser::Immutable.copy({
         validation: { status: changed ? :not_executed : :not_needed, commands: changed ? INSPECTION.fetch(platform, []) : [], view: :operational,
-          scope: platform == "palo_alto" ? :candidate : :configuration_inspection,
+          scope: %w[palo_alto radware].include?(platform) ? :candidate : :configuration_inspection,
+          requires_activation_before_runtime_validation: changed && %w[palo_alto radware].include?(platform),
           requires_full_snapshot: changed, requires_running_reaudit: changed, requires_same_policy: changed,
           audit_format: platform == "palo_alto" ? :set : :cli, requires_target_version_confirmation: changed,
           configuration_output_requires_controlled_handling: changed, runtime_requirements: changed ? domains.filter_map { |domain| RUNTIME[domain] }.uniq : [] },

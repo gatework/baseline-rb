@@ -97,13 +97,13 @@ RSpec.describe "Alteon native TACACS evidence" do
     expect(audit(complete: false).findings.map(&:status)).to eq([ :unknown ] * 6)
   end
 
-  it "exposes terminal scope limitations and no native generation capability" do
+  it "exposes terminal scope limitations and no native TACACS generation capability" do
     capabilities = Baseline::Audit.capabilities(platform: "radware")
     expect(capabilities.fetch("tacacs.login")).to include(status: :partial, reason: :native_priority_semantics_unresolved)
     %w[tacacs.authorization tacacs.accounting].each do |id|
       expect(capabilities.fetch(id)).to include(status: :partial, reason: :terminal_command_scope)
     end
-    expect(Baseline::Remediation.capabilities(platform: "radware").values.map { |value| value[:status] }).to all(eq(:unsupported))
+    expect(Baseline::Remediation.capabilities(platform: "radware").select { |id, _| id.start_with?("tacacs.") }.values.map { |value| value[:status] }).to all(eq(:unsupported))
     expect(audit.configuration.fact("tacacs.alteon")[:command_scope]).to eq("terminal_commands")
   end
 end
