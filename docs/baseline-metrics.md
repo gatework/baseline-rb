@@ -338,7 +338,7 @@ NX-OS 使用全局 default/console 登录方法，不套用 IOS 的逐线命名�
 
 `ssh.vty_aaa` 依据原生默认登录链判断账户认证，`none` 不会通过；无需虚构数字 VTY 范围。`tacacs.authorization` 同时检查默认命令与配置命令授权，缺失一类不会被另一类已配置的 TACACS 掩盖。禁用 TACACS 功能时，三项 TACACS 使用检查不能通过。授权链中的 `none` 保留为无数据库后备证据，不表示本地账户恢复。
 
-完整输入可采用已确认的 SSH 默认启用状态；Telnet 默认随 Nexus 产品不同，缺少明确声明时不推导 SSH-only。显式 feature/no feature 按最终声明归约，损坏声明保留未知。IOS 的 login/transport input 不能作为 NX-OS 原生登录证明。原生 AAA 修正使用下节独立批准，不复用 IOS 命名列表；NX-OS VTY 协议修正命令仍未实现。
+完整输入可采用已确认的 SSH 默认启用状态；Telnet 默认随 Nexus 产品不同，缺少明确声明时不推导 SSH-only。显式 feature/no feature 按最终声明归约，损坏声明保留未知。IOS 的 login/transport input 不能作为 NX-OS 原生登录证明。原生 AAA 修正使用下节独立批准，不复用 IOS 命名列表；NX-OS SSH-only 修正使用下述原生全局开关，不生成逐线 transport input。
 
 依据：[NX-OS 原生 AAA 与本地后备](https://www.cisco.com/c/en/us/td/docs/dcn/nx-os/nexus9000/105x/configuration/security/cisco-nexus-9000-series-nx-os-security-configuration-guide-release-105x/m-configuring-aaa.html)、[原生授权方法与 none](https://www.cisco.com/c/en/us/td/docs/switches/datacenter/nexus5500/sw/command/reference/security/n5500-sec-cr/n5500-sec_cmds_a.html)、[SSH 默认状态](https://www.cisco.com/c/en/us/td/docs/dcn/nx-os/nexus9000/104x/configuration/security/cisco-nexus-9000-series-nx-os-security-configuration-guide-release-104x/m-configuring-ssh-and-telnet.html)、[Nexus 3600 的 Telnet 默认差异](https://www.cisco.com/c/en/us/td/docs/dcn/nx-os/nexus3600/102x/configuration/security/cisco-nexus-3600-nx-os-security-configuration-guide-102x/m-configuring-ssh-and-telnet.pdf)。官方语法、合成测试与备份形态验证不等同于实机登录验收。
 
@@ -354,3 +354,10 @@ NX-OS 使用全局 default/console 登录方法，不套用 IOS 的逐线命名�
 远程目标必须已有启用的 TACACS 功能、可解析的组地址成员和同身份端点密钥存在性，并具备 `tacacs_peer_compatibility_verified: true`。特殊 group tacacs+ 验证当前全体服务器；命名组逐成员验证。共享组的 VRF/source、其他使用者和材料保持原样，外部对端核验须涵盖既有路径。端点新增、删除、材料配置及未解析的原生引用不能由此偷偷完成；同一策略要求的端点变更须先处理。操作携带完整指纹，其他厂商呈现器或不同操作不能借用批准。
 
 参见[可直接运行的合成示例](../examples/remediation_nxos_aaa.rb)及上节原厂语法依据。备份形态故障注入与独立命令状态模型验证的是离线配置闭环，不能替代目标固件接受、远程职责、本地恢复和共享消费者的人工实测；保存仍是独立人工提示。
+
+
+## NX-OS 原生 SSH-only 修正
+
+`ssh.vty_ssh_only: true` 可在完整输入、SSH 已启用且 Telnet 明确启用时生成全局 `no feature telnet`。无需虚构数字 VTY 范围，也不修改认证、控制台、ACL、密钥或其他服务。缺少明确 Telnet 状态时仍保持 unknown/blocked，不猜测跨产品默认值；SSH 禁用或策略同时要求关闭 SSH 时阻止修正。不从 false 推导开放替代协议。
+
+单独未满足的账户认证规则仍保留 blocked，协议修正不替代其方法链批准。复查和保存依旧分为独立人工步骤，命令生成不证明 SSH 可达或设备固件接受。见[离线示例](../examples/remediation_nxos_vty.rb)及 [Cisco 原生 SSH/Telnet 功能命令](https://www.cisco.com/c/en/us/td/docs/dcn/nx-os/nexus9000/104x/configuration/security/cisco-nexus-9000-series-nx-os-security-configuration-guide-release-104x/m-configuring-ssh-and-telnet.html)。

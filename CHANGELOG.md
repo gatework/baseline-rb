@@ -2,6 +2,10 @@
 
 Changes to the public contract are recorded here. Versions follow Semantic Versioning.
 
+## Unreleased
+
+- Generate native NX-OS SSH-only corrections by disabling explicitly enabled Telnet when SSH is already enabled; preserve AAA, console and ACL configuration without inventing IOS VTY commands. Unknown feature state, partial input and conflicting SSH shutdown requirements remain blocked.
+
 ## 0.9.0 (2026-10-20)
 
 - Generate explicitly approved NX-OS default-login, command/config-command authorization and accounting corrections with native ordered groups and separate local error fallback; preserve console, shared groups and existing materials.

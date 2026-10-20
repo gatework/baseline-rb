@@ -14,10 +14,17 @@ module Baseline
       RESOURCE_KINDS = %w[syslog.destination ntp.association].freeze
       NTP_STYLE = :nxos
       SSH_DISABLE_COMMAND = "no feature ssh"
+      PREREQUISITES = { "ssh.vty_ssh_only" => { "ssh.enabled" => true }.freeze }.freeze
 
-      def supports?(id) = NxosAaaSchema::IDS.key?(id) || super
+      def supports?(id) = id == "ssh.vty_ssh_only" || NxosAaaSchema::IDS.key?(id) || super
 
       def render(operation, verified_aaa_operation_ids: [], **options)
+        if operation.kind == "setting" && operation.identity["rule"] == "ssh.vty_ssh_only"
+          unless operation.scope.empty? && operation.before == false && operation.after == true
+            raise ArgumentError, "Invalid native management transport operation"
+          end
+          return [ CommandStep.new(view: [], command: DISABLE_COMMANDS.fetch("telnet"), phase: operation.phase, operation_id: operation.id) ]
+        end
         return super unless operation.kind == NxosAaaSchema::KIND
         unless verified_aaa_operation_ids.is_a?(Array) && verified_aaa_operation_ids.all? { |id| id.is_a?(String) && /\A[0-9a-f]{64}\z/.match?(id) } && verified_aaa_operation_ids.include?(operation.id)
           raise UnsupportedOperation, "management_method_preconditions_unverified"
