@@ -9,15 +9,24 @@ module Baseline
       until stack.empty?
         entry, global = stack.pop
         stack.concat(entry.children.map { |child| [ child, false ] })
-        prefix = style == :stoneos ? /\A(?:no )?ntp(?:\s|\z)/ : /\A(?:undo )?ntp-service(?:\s|\z)/
+        prefix = %i[stoneos ios nxos].include?(style) ? /\A(?:no )?ntp(?:\s|\z)/ : /\A(?:undo )?ntp-service(?:\s|\z)/
         next unless prefix.match?(entry.text)
-        known = global && (style == :stoneos ? stoneos?(entry.text) : comware?(entry.text))
+        known = global && case style
+                          when :stoneos then stoneos?(entry.text)
+                          when :ios, :nxos then cisco?(entry.text)
+                          else comware?(entry.text)
+                          end
         unknown << entry unless known
       end
       unknown
     end
 
     # 服务器、材料和开关各有严格的语义解析；此处只判断是否存在尚未建模的模式。
+    def self.cisco?(text)
+      /\A(?:no )?ntp (?:server|peer|authentication-key|trusted-key|authenticate)(?:\s|\z)/.match?(text) ||
+        /\A(?:no )?ntp source(?:-interface)?(?: \S+)?\z/.match?(text)
+    end
+
     def self.stoneos?(text)
       /\A(?:no )?ntp (?:server|authentication-key)(?:\s|\z)/.match?(text) ||
         /\A(?:no )?ntp (?:authentication|enable)\z/.match?(text) ||

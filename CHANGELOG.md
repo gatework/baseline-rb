@@ -4,6 +4,8 @@ Changes to the public contract are recorded here. Versions follow Semantic Versi
 
 ## Unreleased
 
+- Plan Cisco IOS/NX-OS NTP authentication transitions using resolved existing key material, trusted-key declarations, complete static association references and explicit peer compatibility approval. Jointly approved key-reference updates precede activation; unknown dynamic/interface consumers and malformed final controls remain blocked.
+
 - Publish a reproducible 33-metric audit/generation matrix for all six adapters and the two unsupported backup platforms, including aliases, reasons and generation prerequisites. The default verification task rejects stale coverage documentation.
 
 - Plan native NX-OS SNMP protocol enable/disable while preserving users and ACLs. Activation requires verified existing access, resolved role and synchronization evidence, and compliance with the projected SNMP policy; malformed final protocol controls remain unknown.

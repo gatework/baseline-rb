@@ -2,12 +2,14 @@
 
 require_relative "../parser"
 require_relative "tacacs_groups"
+require_relative "ntp_authentication"
 
 module Baseline
   module Cisco
     # 复用 Cisco 管理服务、IPv4 ACL、SNMP 和 AAA 的公共语法。
     class Parser < Baseline::Parser
       include TacacsGroups
+      include NtpAuthentication
       SNMP_ROLE_WRITE = { "network-admin" => true, "vdc-admin" => true,
         "network-operator" => false, "vdc-operator" => false }.freeze
 
@@ -113,7 +115,7 @@ module Baseline
         parse_ntp_associations("peer")
         ntp_entries = matching_blocks(/\A(?:no )?ntp server(?:\s|\z)/)
         record_fact("ntp.servers", parse_ntp_associations("server"), ntp_entries)
-        record_configured_state("ntp.authentication", /\Antp authenticate\z/, /\Ano ntp authenticate\z/)
+        parse_ntp_authentication
         source_entries = matching_blocks(/\A(?:no )?ntp source(?:-interface)?\b/)
         source = effective_configured_value(/\Antp source(?:-interface)?\s+(\S+)\z/, entries: source_entries,
           family: /\A/, fact: "ntp.source", reset: /\Ano ntp source(?:-interface)?(?:\s+\S+)?\z/)

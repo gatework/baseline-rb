@@ -17,7 +17,7 @@ All 30 default and 3 optional metrics are listed. Audit support describes modele
 | snmp.sources | supported / conditional | supported / unsupported | supported / unsupported | supported / unsupported | supported / unsupported | supported / unsupported | unsupported / unsupported | unsupported / unsupported |
 | ntp.minimum_servers | supported / conditional | supported / conditional | supported / conditional | supported / conditional | supported / conditional | supported / conditional | unsupported / unsupported | unsupported / unsupported |
 | ntp.servers | supported / conditional | supported / conditional | supported / conditional | supported / conditional | supported / conditional | supported / conditional | unsupported / unsupported | unsupported / unsupported |
-| ntp.authentication | supported / conditional | supported / conditional | supported / unsupported | supported / unsupported | supported / conditional | supported / unsupported | unsupported / unsupported | unsupported / unsupported |
+| ntp.authentication | supported / conditional | supported / conditional | supported / conditional | supported / conditional | supported / conditional | supported / unsupported | unsupported / unsupported | unsupported / unsupported |
 | ntp.source | supported / conditional | supported / conditional | supported / conditional | supported / conditional | supported / conditional | supported / conditional | unsupported / unsupported | unsupported / unsupported |
 | syslog.minimum_servers | supported / conditional | supported / conditional | supported / conditional | supported / conditional | supported / conditional | supported / conditional | unsupported / unsupported | unsupported / unsupported |
 | syslog.servers | supported / conditional | supported / conditional | supported / conditional | supported / conditional | supported / conditional | supported / conditional | unsupported / unsupported | unsupported / unsupported |
@@ -157,7 +157,7 @@ Requirements below are capability-level prerequisites. A specific plan may repor
 | snmp.sources | - | remediation_unmodeled | approved_acl_identity, approved_access_targets | - |
 | ntp.minimum_servers | - | - | approved_ntp_associations, maximum_targets_for_net_additions, authentication_dependencies | - |
 | ntp.servers | - | - | approved_ntp_associations, maximum_targets_for_net_additions, authentication_dependencies | - |
-| ntp.authentication | - | remediation_unmodeled | ntp_key_reference_evidence | - |
+| ntp.authentication | - | - | known_ntp_authentication_state, resolved_ntp_authentication_consumers, ntp_peer_key_compatibility_verified, complete_final_ntp_key_references, existing_ntp_key_material | - |
 | ntp.source | - | - | - | - |
 | syslog.minimum_servers | - | - | approved_syslog_targets, maximum_targets_for_additions | - |
 | syslog.servers | - | - | approved_syslog_targets, maximum_targets_for_additions | - |
@@ -197,7 +197,7 @@ Requirements below are capability-level prerequisites. A specific plan may repor
 | snmp.sources | - | remediation_unmodeled | approved_acl_identity, approved_access_targets | - |
 | ntp.minimum_servers | - | - | approved_ntp_associations, maximum_targets_for_net_additions, authentication_dependencies | - |
 | ntp.servers | - | - | approved_ntp_associations, maximum_targets_for_net_additions, authentication_dependencies | - |
-| ntp.authentication | - | remediation_unmodeled | ntp_key_reference_evidence | - |
+| ntp.authentication | - | - | known_ntp_authentication_state, resolved_ntp_authentication_consumers, ntp_peer_key_compatibility_verified, complete_final_ntp_key_references, existing_ntp_key_material | - |
 | ntp.source | - | - | - | - |
 | syslog.minimum_servers | - | - | approved_syslog_targets, maximum_targets_for_additions | - |
 | syslog.servers | - | - | approved_syslog_targets, maximum_targets_for_additions | - |

@@ -7,6 +7,7 @@ module Baseline
   module CiscoNxos
     # 解析 NX-OS 功能开关、角色权限及命名扩展 ACL。
     class Parser < Cisco::Parser
+      NTP_AUTHENTICATION_STYLE = :nxos
       include Authentication
       private
 

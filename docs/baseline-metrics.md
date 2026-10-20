@@ -369,3 +369,11 @@ NX-OS 使用全局 default/console 登录方法，不套用 IOS 的逐线命名�
 规划器在同一非秘密配置快照、策略和上下文中，仅将协议状态替换为目标值，重新检查所有 `snmp.*` 规则。投影必须全部通过或不适用，因此当前停用状态不会掩盖启用后的加密、写权限或来源限制偏差。原始审计事实保持原样，投影结果单独列入规划依据。停用保留主体和材料，也需满足目标状态下适用的策略。
 
 命令需人工审核，执行后重新获取完整配置，并验证 NMS 访问；投影不证明实际执行、固件兼容或网络可达，回退需重新规划。此开关模型仅用于 NX-OS；H3C 的停用后配置显示及保存行为需按对应平台验证。见[离线示例](../examples/remediation_nxos_snmp_service.rb)。
+
+## Cisco IOS / NX-OS NTP 认证修正
+
+`ntp.authentication` 可在完整配置、已知开关、完整静态 server/peer 库存和明确 `ntp_peer_key_compatibility_verified: true` 批准下生成 `ntp authenticate` 或 `no ntp authenticate`。启用必须核验所有最终关联的 key ID、既有材料和可信声明，包括不在目标受管范围内的关联；缺任何一项均受阻。批准的 `ntp.associations` 密钥引用修正可与开关联动，先修改关联，再开启认证。不生成新密钥、不复制材料、不删除未受管关联。
+
+密钥格式位于材料之后；只识别已建模的编码类型。IOS 支持 MD5 材料及有序 trusted-key 区间归约，NX-OS 另支持已确认的 aes128cmac 材料，但不借用 IOS 的可信区间语法。材料删除后重新建立，需重新声明可信状态，不能推定删除联动行为。损坏的最后开关或材料声明不得继承旧值；接口广播、多播、被动模式、未知消费者及整体 `no ntp` 等未建模模式阻止开关变更。未显式声明开关时仍保留未知，不推导目标固件默认。
+
+此指标及生成投影描述配置和外部批准，不证明时间同步、对端密钥匹配或固件接受。NX-OS 中未携带 key 的静态关联不会因全局开关而自动获得认证，因此生成前严格检查每条关联。人工执行后需验证关联认证状态和同步结果，保存仍为单独步骤。见[离线示例](../examples/remediation_cisco_ntp_authentication.rb)、[Cisco IOS NTP 命令参考](https://www.cisco.com/c/en/us/td/docs/ios-xml/ios/bsm/command/bsm-cr-book/bsm-cr-n1.html)及 [NX-OS NTP 认证配置](https://www.cisco.com/c/en/us/td/docs/dcn/nx-os/nexus9000/102x/configuration/system-management/cisco-nexus-9000-series-nx-os-system-management-configuration-guide-102x/m-configuring-ntp.html)。

@@ -6,6 +6,7 @@ module Baseline
   module Cisco
     # 公共对象校验与步骤编排；IOS 和 NX-OS 分别提供增删语法。
     class CommandRenderer < Baseline::CommandRenderer
+      NTP_AUTHENTICATION_COMMANDS = { true => "ntp authenticate", false => "no ntp authenticate" }.freeze
       RESOURCE_KINDS = [ "syslog.destination" ].freeze
 
       private

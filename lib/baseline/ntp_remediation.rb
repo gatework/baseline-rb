@@ -13,7 +13,7 @@ module Baseline
     # 完整原生库存可显式设置源接口或 key 引用；不把原来的隐式值伪装成已知偏离。
     def self.explicit_native_attributes?(finding, evidence)
       finding.id == "ntp.associations" && finding.status == :unknown && finding.reason == :resource_attribute_unresolved &&
-        %w[h3c huawei hillstone].include?(evidence.platform) && evidence.complete? && evidence.fact_known?("ntp.associations") &&
+        %w[h3c huawei hillstone cisco_ios cisco_nxos].include?(evidence.platform) && evidence.complete? && evidence.fact_known?("ntp.associations") &&
         finding.expected.is_a?(Array) && finding.details.fetch(:unresolved, []).any? &&
         finding.details[:unresolved].all? { |row| row[:fields].all? { |field| %w[source key_id].include?(field) } }
     end
