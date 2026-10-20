@@ -218,3 +218,5 @@ New approved `ntp.associations` key references may reuse known trusted Comware/V
 
 
 Server addresses share one canonical identity in resources, resolved approvals, legacy address sets, withdrawals, reference metadata and typed operation fingerprints. IPv6 variants and ASCII DNS case variants no longer count as distinct targets or produce an add/remove pair; structured duplicate identities are rejected before planning. Named object identifiers, roles, interfaces and scopes keep their own semantics; relative and absolute DNS spellings remain distinct. No DNS lookup occurs, and IPv4-mapped IPv6 remains distinct from IPv4. Explicit unresolved NTP authentication evidence blocks new unkeyed targets. See the [address identity example](examples/address_identity.rb).
+
+NX-OS SNMP protocol transitions preserve existing users and ACLs. Activation requires `existing_snmp_access_verified: true`, resolved access evidence and successful evaluation of the configured SNMP policy against the projected enabled state. See the [offline example](examples/remediation_nxos_snmp_service.rb).

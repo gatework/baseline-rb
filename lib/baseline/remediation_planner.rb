@@ -8,6 +8,7 @@ require_relative "ntp_authentication_remediation"
 require_relative "vty_remediation"
 require_relative "access_remediation"
 require_relative "snmp_access_remediation"
+require_relative "snmp_service_remediation"
 require_relative "snmp_permission_remediation"
 require_relative "snmp_group_migration"
 require_relative "credential_remediation"
@@ -106,6 +107,8 @@ module Baseline
             (!@renderer.supports?(finding.id) || finding.details.fetch(:binding_differences, []).any? || finding.reason == :resource_binding_unresolved)
           result = ResourceBindingRemediation.new.call(finding, audit.configuration)
           check(finding, :blocked, result.fetch(:reason), requirements: result.fetch(:requirements), details: result.fetch(:details))
+        elsif finding.id == "snmp.enabled" && finding.status == :fail && audit.configuration.complete? && @renderer.supports?(finding.id)
+          compile_snmp_service(finding, audit, operations, steps)
         elsif !audit.configuration.complete? || finding.status == :unknown && !known_associations && !explicit_ntp_attributes && !((AccessRemediation::IDS + SnmpAccessRemediation::IDS).include?(finding.id) && finding.reason == :fact_unavailable && !finding.expected.nil?)
           reason = audit.configuration.complete? ? finding.reason : audit.configuration.status == :unsupported ? :unsupported_platform : :input_incomplete
           reason = :tacacs_context_unresolved if audit.configuration.complete? && TacacsRemediation::IDS.include?(finding.id) && finding.diagnostics.any? { |issue| issue[:code] == :tacacs_context_unresolved }
@@ -148,6 +151,22 @@ module Baseline
     end
 
     private
+
+    # 服务激活以同次证据投影核验后才公开，不让停用状态掩盖待生效策略。
+    def compile_snmp_service(finding, audit, operations, steps)
+      proposed = SnmpServiceRemediation.new(policy: @policy).call(finding, audit)
+      ids = proposed.operations.map(&:id)
+      rendered = proposed.operations.flat_map { |operation| @renderer.render(operation, verified_snmp_service_operation_ids: ids) }
+      operations.concat(proposed.operations)
+      steps.concat(rendered)
+      check(finding, :planned, nil, operation_ids: ids, details: proposed.details)
+    rescue TargetRemediation::Blocked => error
+      check(finding, :blocked, error.reason, requirements: error.requirements)
+    rescue CommandRenderer::UnsupportedOperation
+      check(finding, :blocked, :unsupported_setting)
+    rescue ArgumentError
+      check(finding, :blocked, :invalid_command_parameter)
+    end
 
     # 认证链在完整核验后才公开单个原生修改，原操作指纹不能为不同目标背书。
     def compile_aaa_chain(finding, audit, operations, steps)

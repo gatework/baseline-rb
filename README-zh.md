@@ -234,3 +234,5 @@ Comware 7 的 `tacacs.login`、`tacacs.authorization`、`tacacs.accounting` 可�
 Huawei S 系列可按 `syntax_profile: vrp_s_series` 及完整 `user-interface vty` 范围批准修正 VTY 账户模式，使用原生 `authentication-mode aaa`，保留域、共享方案、模板及现有方法顺序。`local-case` 的本地用户名语义以 `case_sensitive: true` 单独保留并要求明确批准；认证、授权、计费路径及后备访问均需核验。参见[Huawei 示例](examples/remediation_huawei_vty_authentication.rb)及[认证契约](docs/baseline-metrics.md)。
 
 NX-OS 的 SSH-only 修正使用原生全局 Telnet 功能开关，需明确 SSH 已启用及 Telnet 已启用的证据；保留 AAA、控制台和 ACL，不生成 IOS 逐线命令。状态未知、部分输入或要求关闭 SSH 时受阻。参见[原生示例](examples/remediation_nxos_vty.rb)。
+
+NX-OS SNMP 原生启停保留既有用户和 ACL。启用要求 `existing_snmp_access_verified: true`、完整访问证据，以及启用后投影状态满足配置的 SNMP 策略。见[离线示例](examples/remediation_nxos_snmp_service.rb)。

@@ -361,3 +361,11 @@ NX-OS 使用全局 default/console 登录方法，不套用 IOS 的逐线命名�
 `ssh.vty_ssh_only: true` 可在完整输入、SSH 已启用且 Telnet 明确启用时生成全局 `no feature telnet`。无需虚构数字 VTY 范围，也不修改认证、控制台、ACL、密钥或其他服务。缺少明确 Telnet 状态时仍保持 unknown/blocked，不猜测跨产品默认值；SSH 禁用或策略同时要求关闭 SSH 时阻止修正。不从 false 推导开放替代协议。
 
 单独未满足的账户认证规则仍保留 blocked，协议修正不替代其方法链批准。复查和保存依旧分为独立人工步骤，命令生成不证明 SSH 可达或设备固件接受。见[离线示例](../examples/remediation_nxos_vty.rb)及 [Cisco 原生 SSH/Telnet 功能命令](https://www.cisco.com/c/en/us/td/docs/dcn/nx-os/nexus9000/104x/configuration/security/cisco-nexus-9000-series-nx-os-security-configuration-guide-release-104x/m-configuring-ssh-and-telnet.html)。
+
+## NX-OS 原生 SNMP 协议启停
+
+`snmp.enabled` 使用全局 `snmp-server protocol enable` 或 `no snmp-server protocol enable`，保留既有用户、community、密钥和 ACL。启用要求策略显式声明 `remediation: { existing_snmp_access_verified: true }`；该批准不能替代完整原生状态、主体、角色、材料及 CLI/SNMP 同步证据。未知角色、缺失用户安全证据或尚未建模的主体撤销记录均阻止启用，即使另一主体已有已知写权限。
+
+规划器在同一非秘密配置快照、策略和上下文中，仅将协议状态替换为目标值，重新检查所有 `snmp.*` 规则。投影必须全部通过或不适用，因此当前停用状态不会掩盖启用后的加密、写权限或来源限制偏差。原始审计事实保持原样，投影结果单独列入规划依据。停用保留主体和材料，也需满足目标状态下适用的策略。
+
+命令需人工审核，执行后重新获取完整配置，并验证 NMS 访问；投影不证明实际执行、固件兼容或网络可达，回退需重新规划。此开关模型仅用于 NX-OS；H3C 的停用后配置显示及保存行为需按对应平台验证。见[离线示例](../examples/remediation_nxos_snmp_service.rb)。

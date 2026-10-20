@@ -16,16 +16,26 @@ module Baseline
       SSH_DISABLE_COMMAND = "no feature ssh"
       PREREQUISITES = { "ssh.vty_ssh_only" => { "ssh.enabled" => true }.freeze }.freeze
 
-      def supports?(id) = id == "ssh.vty_ssh_only" || NxosAaaSchema::IDS.key?(id) || super
+      def supports?(id) = %w[snmp.enabled ssh.vty_ssh_only].include?(id) || NxosAaaSchema::IDS.key?(id) || super
 
-      def render(operation, verified_aaa_operation_ids: [], **options)
+      def render(operation, verified_aaa_operation_ids: [], verified_snmp_service_operation_ids: [], **options)
         if operation.kind == "setting" && operation.identity["rule"] == "ssh.vty_ssh_only"
           unless operation.scope.empty? && operation.before == false && operation.after == true
             raise ArgumentError, "Invalid native management transport operation"
           end
           return [ CommandStep.new(view: [], command: DISABLE_COMMANDS.fetch("telnet"), phase: operation.phase, operation_id: operation.id) ]
         end
-        return super unless operation.kind == NxosAaaSchema::KIND
+        if operation.kind == "setting" && operation.identity["rule"] == "snmp.enabled"
+          unless verified_snmp_service_operation_ids.is_a?(Array) && verified_snmp_service_operation_ids.all? { |id| id.is_a?(String) && /\A[0-9a-f]{64}\z/.match?(id) } && verified_snmp_service_operation_ids.include?(operation.id)
+            raise UnsupportedOperation, "snmp_service_preconditions_unverified"
+          end
+          unless operation.scope.empty? && [ true, false ].include?(operation.before) && [ true, false ].include?(operation.after) && operation.before != operation.after
+            raise ArgumentError, "Invalid native SNMP service operation"
+          end
+          command = operation.after ? "snmp-server protocol enable" : "no snmp-server protocol enable"
+          return [ CommandStep.new(view: [], command: command, phase: operation.phase, operation_id: operation.id) ]
+        end
+        return super(operation, verified_aaa_operation_ids: verified_aaa_operation_ids, **options) unless operation.kind == NxosAaaSchema::KIND
         unless verified_aaa_operation_ids.is_a?(Array) && verified_aaa_operation_ids.all? { |id| id.is_a?(String) && /\A[0-9a-f]{64}\z/.match?(id) } && verified_aaa_operation_ids.include?(operation.id)
           raise UnsupportedOperation, "management_method_preconditions_unverified"
         end

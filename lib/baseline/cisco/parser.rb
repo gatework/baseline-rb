@@ -195,9 +195,9 @@ module Baseline
       # 提取轮询权限、用户安全属性及来源限制。
       def parse_snmp
         snmp_entries = matching_blocks(/\Asnmp-server\b/)
-        enabled = nxos? ? configured_state(/\Asnmp-server protocol enable\z/, /\Ano snmp-server protocol enable\z/) : nil
-        enabled = nxos? || snmp_entries.any? if enabled.nil? && (@fact_builder.complete? || snmp_entries.any?)
-        record_fact("snmp.enabled", enabled)
+        enabled = nxos? ? nxos_snmp_protocol_state : snmp_entries.any? if nxos? || @fact_builder.complete? || snmp_entries.any?
+        service_entries = nxos? ? matching_blocks(/\A(?:no )?snmp-server protocol(?:\s|\z)/) : []
+        record_fact("snmp.enabled", enabled, service_entries)
         communities, community_acls = {}, {}
         configured_community_entries.each do |entry|
           match = /\Asnmp-server community\s+(\S+)(?:\s+(.*))?\z/.match(entry.text)
@@ -274,7 +274,13 @@ module Baseline
         record_unknown_listener_port("snmp.acl", port_overrides) unless port_overrides.empty?
         @fact_builder.record_snmp_access(communities: communities.values, users: users.values, groups: nxos? ? nil : groups,
           port: port_overrides.empty? ? 161 : nil)
-        record_unverified_snmp_user_sync(users, enabled: enabled) if nxos?
+        if nxos?
+          record_unverified_snmp_user_sync(users, enabled: enabled)
+          roles_known = users.values.all? { |user| user[:roles]&.any? && user[:roles].all? { |role| SNMP_ROLE_WRITE.key?(role) } }
+          communities_known = communities.values.all? { |community| [ true, false ].include?(community[:write]) }
+          withdrawals = matching_blocks(/\Ano snmp-server (?:user|community|group)(?:\s|\z)/)
+          record_fact("snmp.activation_inventory_complete", roles_known && communities_known && withdrawals.empty?) if @fact_builder.complete?
+        end
         record_unknown_fact("snmp.v3_auth_priv", code: :snmp_user_unresolved) if users.values.any? { |user| !user.key?(:auth) }
         versions |= configured_values(/\Asnmp-server group\s+\S+\s+(v1|v2c|v3)\b/)
         legacy_groups = matching_blocks(/\Asnmp-server group\s+\S+\s+v(?:1|2c)\b/)
@@ -305,15 +311,19 @@ module Baseline
 
       # NX-OS 通常会同步 CLI 与 SNMP 账号；缺少证据时不能构造虚拟用户。
       def record_unverified_snmp_user_sync(users, enabled:)
-        return if enabled == false
         sync_disabled = configured_state(/\Asnmp-server disable snmp-aaa sync\z/, /\Ano snmp-server disable snmp-aaa sync\z/)
-        return if sync_disabled == true
-
-        matching_blocks(/\Ausername\s+/).group_by { |entry| entry.text.split[1] }.each do |name, entries|
-          roles = entries.filter_map { |entry| entry.text[/\brole\s+(\S+)\s*\z/, 1] }.uniq
-          covered = users[name]&.fetch(:roles, []) || []
-          next if roles.any? && (roles - covered).empty?
-
+        unresolved = if sync_disabled == true
+          []
+        else
+          matching_blocks(/\Ausername\s+/).group_by { |entry| entry.text.split[1] }.filter_map do |name, entries|
+            roles = entries.filter_map { |entry| entry.text[/\brole\s+(\S+)\s*\z/, 1] }.uniq
+            covered = users[name]&.fetch(:roles, []) || []
+            entries unless roles.any? && (roles - covered).empty?
+          end
+        end
+        record_fact("snmp.user_sync_complete", unresolved.empty?) if @fact_builder.complete?
+        return if enabled == false
+        unresolved.each do |entries|
           @fact_builder.record_unknown_snmp_permission(lines: entries.map(&:line), code: :snmp_user_sync_unconfirmed)
         end
       end

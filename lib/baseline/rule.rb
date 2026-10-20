@@ -87,7 +87,9 @@ module Baseline
       @managed_scopes = CtxParser::Immutable.copy(options["managed_scopes"])
       @remediation = CtxParser::Immutable.copy(options.fetch("remediation", {}))
       native_aaa_keys = remediation.is_a?(Hash) && [ nil, "nxos" ].include?(remediation["syntax_profile"]) ? NxosAaaSchema::APPROVALS : []
-      remediation_keys = if id == "snmp.versions"
+      remediation_keys = if id == "snmp.enabled"
+        %w[existing_snmp_access_verified]
+      elsif id == "snmp.versions"
         %w[existing_v3_access_verified]
       elsif id == "snmp.write_enabled"
         %w[group_migrations syntax_profile snmp_group_migration_verified snmp_user_group_transition_verified available_group_slots]
@@ -113,6 +115,7 @@ module Baseline
       end
       unless remediation.is_a?(Hash) && (remediation.keys - remediation_keys).empty? &&
           (!remediation.key?("global_acl_supported") || [ true, false ].include?(remediation["global_acl_supported"])) &&
+          (!remediation.key?("existing_snmp_access_verified") || [ true, false ].include?(remediation["existing_snmp_access_verified"])) &&
           (!remediation.key?("existing_v3_access_verified") || [ true, false ].include?(remediation["existing_v3_access_verified"])) &&
           (!remediation.key?("maximum_targets") || remediation["maximum_targets"].is_a?(Integer) && remediation["maximum_targets"].between?(1, 65_535)) &&
           (!remediation.key?("available_group_slots") || remediation["available_group_slots"].is_a?(Integer) && remediation["available_group_slots"].between?(0, 65_535)) &&

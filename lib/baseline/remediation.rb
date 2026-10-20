@@ -41,6 +41,9 @@ module Baseline
           requirements = %w[known_ntp_authentication_state resolved_ntp_authentication_consumers ntp_peer_key_compatibility_verified
             complete_final_ntp_key_references existing_ntp_key_material]
           requirements += %w[known_trusted_ntp_keys native_ntp_syntax_profile ntp_association_recreation_approved_for_existing_associations] if renderer.authentication_precedes_associations?
+        elsif supported && id == "snmp.enabled"
+          requirements = %w[complete_native_snmp_service_state existing_snmp_access_verified_for_enable resolved_existing_snmp_access
+            existing_snmp_principals_and_material_for_enable projected_snmp_policy_compliance]
         elsif supported && id == "snmp.versions"
           requirements = [ "existing_v3_access_verified", "snmp_v3_group_reference", "existing_enabled_snmp_v3" ]
         elsif capability[:status] != :unsupported && id == "snmp.write_enabled"
