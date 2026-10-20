@@ -8,6 +8,7 @@ require_relative "cisco_ios/parser"
 require_relative "cisco_nxos/parser"
 require_relative "hillstone/parser"
 require_relative "palo_alto/parser"
+require_relative "radware/parser"
 
 require "digest"
 
@@ -16,7 +17,7 @@ module Baseline
   class Audit
     PARSERS = { "h3c" => H3c::Parser, "huawei" => Huawei::Parser,
       "cisco_ios" => CiscoIos::Parser, "cisco_nxos" => CiscoNxos::Parser,
-      "hillstone" => Hillstone::Parser, "palo_alto" => PaloAlto::Parser }.freeze
+      "hillstone" => Hillstone::Parser, "palo_alto" => PaloAlto::Parser, "radware" => Radware::Parser }.freeze
     ALIASES = { "h3c_wireless" => "h3c", "comware" => "h3c", "huawei_wireless" => "huawei", "vrp" => "huawei",
       "ios" => "cisco_ios", "iosxe" => "cisco_ios", "ios_xe" => "cisco_ios", "cisco_ios_xe" => "cisco_ios",
       "nxos" => "cisco_nxos", "nx_os" => "cisco_nxos", "stoneos" => "hillstone", "stone_os" => "hillstone",

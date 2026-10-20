@@ -42,6 +42,14 @@ RSpec.describe "Baseline parse sessions" do
 
       expect(parser.parse("\xff".b, complete: true).status).to eq(:failed)
       expect(parser.cursor).to be_nil
+      if platform == "radware"
+        text = File.read(File.expand_path("fixtures/baseline/radware.cfg", __dir__)).sub("192.0.2.10", "192.0.2.90")
+        second = parser.parse(text, complete: true)
+        expect(second.records.first.fetch("facts").fetch("ntp.servers")).to eq(%w[192.0.2.90 192.0.2.11])
+        expect(parser.document).not_to equal(first_document)
+        expect(first.to_h).to eq(original)
+        next
+      end
       second = parser.parse("#{hostname} SECOND\n", complete: true)
       expect(second.records.first.fetch("facts")).to include("hostname" => "SECOND", "ntp.servers" => [],
         "acls" => [], "ssh.vty" => [], "snmp.users" => [], "credentials.records" => [])

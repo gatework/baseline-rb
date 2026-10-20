@@ -377,3 +377,11 @@ NX-OS 使用全局 default/console 登录方法，不套用 IOS 的逐线命名�
 密钥格式位于材料之后；只识别已建模的编码类型。IOS 支持 MD5 材料及有序 trusted-key 区间归约，NX-OS 另支持已确认的 aes128cmac 材料，但不借用 IOS 的可信区间语法。材料删除后重新建立，需重新声明可信状态，不能推定删除联动行为。损坏的最后开关或材料声明不得继承旧值；接口广播、多播、被动模式、未知消费者及整体 `no ntp` 等未建模模式阻止开关变更。未显式声明开关时仍保留未知，不推导目标固件默认。
 
 此指标及生成投影描述配置和外部批准，不证明时间同步、对端密钥匹配或固件接受。NX-OS 中未携带 key 的静态关联不会因全局开关而自动获得认证，因此生成前严格检查每条关联。人工执行后需验证关联认证状态和同步结果，保存仍为单独步骤。见[离线示例](../examples/remediation_cisco_ntp_authentication.rb)、[Cisco IOS NTP 命令参考](https://www.cisco.com/c/en/us/td/docs/ios-xml/ios/bsm/command/bsm-cr-book/bsm-cr-n1.html)及 [NX-OS NTP 认证配置](https://www.cisco.com/c/en/us/td/docs/dcn/nx-os/nexus9000/102x/configuration/system-management/cisco-nexus-9000-series-nx-os-system-management-configuration-guide-102x/m-configuring-ntp.html)。
+
+## Radware Alteon 原生 NTP 审计
+
+`platform: "radware"` 当前只接受带 `script start "Alteon ..."` 产品标识及唯一 `/* Version ...` 版本声明的 Alteon 31.x、32.x、33.x 导出。缺头、其他产品或版本不明确时返回 unsupported，不套用 IOS。8 份用户备份确认涉及 31.0、32.4、33.0；Centec 样本未提供可核验版本，仍未支持。
+
+解析独立的 `/c/sys/ntp`、`/cfg/sys/ntp` 上下文以及绝对叶子命令。`prisrv`、`secsrv` 分别归约为 primary、secondary 槽位，按最后声明覆盖，保持非秘密 IPv4 地址和来源行。`ntp.servers` 与数量规则仅计算明确 `on` 时的不同有效地址；`off` 返回空的活动服务器集合，保留配置对象。`0.0.0.0` 不作为服务器；缺失或损坏状态、最终地址损坏、未知 NTP 控制项保留 unknown。其他菜单的同名字段及多行引号正文不会污染 NTP 库存。
+
+`ntp.associations` 使用命名槽位身份和地址属性，描述已配置对象，不证明启用或同步。只支持上述三项审计能力；NTP 认证、源接口及其他领域明确 unsupported，所有修正命令仍未开放。产品/版本门限是语法范围，不是固件或实机验收。原生槽位没有伪造 hostname，调用方如有站点或设备适用条件仍需传入真实上下文。见[离线示例](../examples/radware_ntp.rb)与 [Radware NTP 官方配置说明](https://support.radware.com/app/answers/answer_view/a_id/1017579/~/how-to-configure-ntp-service-in-alteon)。

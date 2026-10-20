@@ -6,7 +6,7 @@ All 30 default and 3 optional metrics are listed. Audit support describes modele
 
 ## Audit / generation matrix
 
-| Metric | h3c | huawei | cisco_ios | cisco_nxos | hillstone | palo_alto | centec | radware |
+| Metric | h3c | huawei | cisco_ios | cisco_nxos | hillstone | palo_alto | radware | centec |
 |---|---|---|---|---|---|---|---|---|
 | snmp.enabled | supported / unsupported | supported / unsupported | supported / unsupported | supported / conditional | supported / unsupported | supported / unsupported | unsupported / unsupported | unsupported / unsupported |
 | snmp.versions | supported / conditional | supported / unsupported | supported / unsupported | supported / unsupported | supported / unsupported | supported / unsupported | unsupported / unsupported | unsupported / unsupported |
@@ -15,8 +15,8 @@ All 30 default and 3 optional metrics are listed. Audit support describes modele
 | snmp.acl_bound | supported / conditional | supported / unsupported | supported / unsupported | supported / unsupported | supported / unsupported | supported / unsupported | unsupported / unsupported | unsupported / unsupported |
 | snmp.acl_restricted | supported / conditional | supported / unsupported | supported / unsupported | supported / unsupported | supported / unsupported | supported / unsupported | unsupported / unsupported | unsupported / unsupported |
 | snmp.sources | supported / conditional | supported / unsupported | supported / unsupported | supported / unsupported | supported / unsupported | supported / unsupported | unsupported / unsupported | unsupported / unsupported |
-| ntp.minimum_servers | supported / conditional | supported / conditional | supported / conditional | supported / conditional | supported / conditional | supported / conditional | unsupported / unsupported | unsupported / unsupported |
-| ntp.servers | supported / conditional | supported / conditional | supported / conditional | supported / conditional | supported / conditional | supported / conditional | unsupported / unsupported | unsupported / unsupported |
+| ntp.minimum_servers | supported / conditional | supported / conditional | supported / conditional | supported / conditional | supported / conditional | supported / conditional | supported / unsupported | unsupported / unsupported |
+| ntp.servers | supported / conditional | supported / conditional | supported / conditional | supported / conditional | supported / conditional | supported / conditional | supported / unsupported | unsupported / unsupported |
 | ntp.authentication | supported / conditional | supported / conditional | supported / conditional | supported / conditional | supported / conditional | supported / unsupported | unsupported / unsupported | unsupported / unsupported |
 | ntp.source | supported / conditional | supported / conditional | supported / conditional | supported / conditional | supported / conditional | supported / conditional | unsupported / unsupported | unsupported / unsupported |
 | syslog.minimum_servers | supported / conditional | supported / conditional | supported / conditional | supported / conditional | supported / conditional | supported / conditional | unsupported / unsupported | unsupported / unsupported |
@@ -39,7 +39,7 @@ All 30 default and 3 optional metrics are listed. Audit support describes modele
 | tacacs.accounting | supported / conditional | supported / unsupported | supported / unsupported | supported / conditional | unsupported / unsupported | unsupported / unsupported | unsupported / unsupported | unsupported / unsupported |
 | tacacs.keys | supported / unsupported | supported / unsupported | supported / unsupported | supported / unsupported | supported / unsupported | supported / unsupported | unsupported / unsupported | unsupported / unsupported |
 | syslog.destinations | supported / conditional | supported / conditional | supported / conditional | supported / conditional | supported / conditional | supported / conditional | unsupported / unsupported | unsupported / unsupported |
-| ntp.associations | supported / conditional | supported / conditional | supported / conditional | supported / conditional | supported / conditional | supported / conditional | unsupported / unsupported | unsupported / unsupported |
+| ntp.associations | supported / conditional | supported / conditional | supported / conditional | supported / conditional | supported / conditional | supported / conditional | supported / unsupported | unsupported / unsupported |
 | tacacs.endpoints | supported / conditional | supported / unsupported | supported / unsupported | supported / unsupported | supported / unsupported | supported / unsupported | unsupported / unsupported | unsupported / unsupported |
 
 ## Platform aliases
@@ -302,47 +302,47 @@ Requirements below are capability-level prerequisites. A specific plan may repor
 | ntp.associations | - | - | approved_ntp_slot_identities, managed_scopes, explicit_authentication_for_new_slots, ntp_peer_key_compatibility_verified_for_authenticated_address_changes | - |
 | tacacs.endpoints | - | remediation_unmodeled | supported_resource_renderer, authentication_reference_evidence | - |
 
-## centec requirements
+## radware requirements
 
 Requirements below are capability-level prerequisites. A specific plan may report additional inventory, reference, context, policy or native-profile constraints; inspect every blocked check before execution.
 
 | Metric | Audit reason | Generation reason | Generation requirements | Setting prerequisites |
 |---|---|---|---|---|
-| snmp.enabled | unsupported_platform | unsupported_platform | snmp_endpoint_configuration | - |
-| snmp.versions | unsupported_platform | unsupported_platform | approved_snmp_users | - |
-| snmp.write_enabled | unsupported_platform | unsupported_platform | approved_snmp_principal_permissions | - |
-| snmp.auth_priv | unsupported_platform | unsupported_platform | approved_snmp_users, replacement_credential_reference | - |
-| snmp.acl_bound | unsupported_platform | unsupported_platform | approved_acl_identity, shared_reference_evidence | - |
-| snmp.acl_restricted | unsupported_platform | unsupported_platform | approved_access_targets, shared_reference_evidence | - |
-| snmp.sources | unsupported_platform | unsupported_platform | approved_acl_identity, approved_access_targets | - |
-| ntp.minimum_servers | unsupported_platform | unsupported_platform | approved_ntp_targets | - |
-| ntp.servers | unsupported_platform | unsupported_platform | approved_ntp_associations | - |
-| ntp.authentication | unsupported_platform | unsupported_platform | ntp_key_reference_evidence | - |
-| ntp.source | unsupported_platform | unsupported_platform | - | - |
-| syslog.minimum_servers | unsupported_platform | unsupported_platform | approved_syslog_targets | - |
-| syslog.servers | unsupported_platform | unsupported_platform | approved_syslog_destinations | - |
-| syslog.source | unsupported_platform | unsupported_platform | - | - |
-| ssh.enabled | unsupported_platform | unsupported_platform | existing_key_material, management_endpoint_scope | - |
-| ssh.versions | unsupported_platform | unsupported_platform | - | - |
-| ssh.vty_ssh_only | unsupported_platform | unsupported_platform | management_endpoint_scope, existing_ssh_service | - |
-| ssh.vty_aaa | unsupported_platform | unsupported_platform | approved_authentication_chain | - |
-| management.acl_bound | unsupported_platform | unsupported_platform | approved_acl_identity, approved_access_targets, shared_reference_evidence | - |
-| management.acl_restricted | unsupported_platform | unsupported_platform | approved_acl_identity, approved_access_targets, shared_reference_evidence | - |
-| management.sources | unsupported_platform | unsupported_platform | approved_acl_identity, approved_access_targets, shared_reference_evidence | - |
-| services.disabled | unsupported_platform | unsupported_platform | - | - |
-| credentials.storage | unsupported_platform | unsupported_platform | credential_object_evidence, approved_replacement_credential, supported_protected_storage_format, manual_rotation_procedure | - |
-| credentials.strength | unsupported_platform | unsupported_platform | credential_object_evidence, external_password_strength_evidence, approved_replacement_for_observed_weak_passwords, manual_rotation_procedure | - |
-| tacacs.minimum_servers | unsupported_platform | unsupported_platform | approved_tacacs_targets | - |
-| tacacs.servers | unsupported_platform | unsupported_platform | approved_tacacs_endpoints, authentication_reference_evidence | - |
-| tacacs.login | unsupported_platform | unsupported_platform | approved_authentication_chain, local_fallback_evidence | - |
-| tacacs.authorization | unsupported_platform | unsupported_platform | approved_authorization_chain | - |
-| tacacs.accounting | unsupported_platform | unsupported_platform | approved_accounting_chain | - |
-| tacacs.keys | unsupported_platform | unsupported_platform | approved_tacacs_scheme, approved_tacacs_key_material, authentication_reference_evidence, local_fallback_access_verified | - |
-| syslog.destinations | unsupported_platform | unsupported_platform | supported_resource_renderer | - |
-| ntp.associations | unsupported_platform | unsupported_platform | supported_resource_renderer | - |
-| tacacs.endpoints | unsupported_platform | unsupported_platform | supported_resource_renderer, authentication_reference_evidence | - |
+| snmp.enabled | alteon_capability_unmodeled | alteon_capability_unmodeled | snmp_endpoint_configuration | - |
+| snmp.versions | alteon_capability_unmodeled | alteon_capability_unmodeled | approved_snmp_users | - |
+| snmp.write_enabled | alteon_capability_unmodeled | alteon_capability_unmodeled | approved_snmp_principal_permissions | - |
+| snmp.auth_priv | alteon_capability_unmodeled | alteon_capability_unmodeled | approved_snmp_users, replacement_credential_reference | - |
+| snmp.acl_bound | alteon_capability_unmodeled | alteon_capability_unmodeled | approved_acl_identity, shared_reference_evidence | - |
+| snmp.acl_restricted | alteon_capability_unmodeled | alteon_capability_unmodeled | approved_access_targets, shared_reference_evidence | - |
+| snmp.sources | alteon_capability_unmodeled | alteon_capability_unmodeled | approved_acl_identity, approved_access_targets | - |
+| ntp.minimum_servers | - | remediation_unmodeled | approved_ntp_targets | - |
+| ntp.servers | - | remediation_unmodeled | approved_ntp_associations | - |
+| ntp.authentication | alteon_capability_unmodeled | alteon_capability_unmodeled | ntp_key_reference_evidence | - |
+| ntp.source | alteon_capability_unmodeled | alteon_capability_unmodeled | - | - |
+| syslog.minimum_servers | alteon_capability_unmodeled | alteon_capability_unmodeled | approved_syslog_targets | - |
+| syslog.servers | alteon_capability_unmodeled | alteon_capability_unmodeled | approved_syslog_destinations | - |
+| syslog.source | alteon_capability_unmodeled | alteon_capability_unmodeled | - | - |
+| ssh.enabled | alteon_capability_unmodeled | alteon_capability_unmodeled | existing_key_material, management_endpoint_scope | - |
+| ssh.versions | alteon_capability_unmodeled | alteon_capability_unmodeled | - | - |
+| ssh.vty_ssh_only | alteon_capability_unmodeled | alteon_capability_unmodeled | management_endpoint_scope, existing_ssh_service | - |
+| ssh.vty_aaa | alteon_capability_unmodeled | alteon_capability_unmodeled | approved_authentication_chain | - |
+| management.acl_bound | alteon_capability_unmodeled | alteon_capability_unmodeled | approved_acl_identity, approved_access_targets, shared_reference_evidence | - |
+| management.acl_restricted | alteon_capability_unmodeled | alteon_capability_unmodeled | approved_acl_identity, approved_access_targets, shared_reference_evidence | - |
+| management.sources | alteon_capability_unmodeled | alteon_capability_unmodeled | approved_acl_identity, approved_access_targets, shared_reference_evidence | - |
+| services.disabled | alteon_capability_unmodeled | alteon_capability_unmodeled | - | - |
+| credentials.storage | alteon_capability_unmodeled | alteon_capability_unmodeled | credential_object_evidence, approved_replacement_credential, supported_protected_storage_format, manual_rotation_procedure | - |
+| credentials.strength | alteon_capability_unmodeled | alteon_capability_unmodeled | credential_object_evidence, external_password_strength_evidence, approved_replacement_for_observed_weak_passwords, manual_rotation_procedure | - |
+| tacacs.minimum_servers | alteon_capability_unmodeled | alteon_capability_unmodeled | approved_tacacs_targets | - |
+| tacacs.servers | alteon_capability_unmodeled | alteon_capability_unmodeled | approved_tacacs_endpoints, authentication_reference_evidence | - |
+| tacacs.login | alteon_capability_unmodeled | alteon_capability_unmodeled | approved_authentication_chain, local_fallback_evidence | - |
+| tacacs.authorization | alteon_capability_unmodeled | alteon_capability_unmodeled | approved_authorization_chain | - |
+| tacacs.accounting | alteon_capability_unmodeled | alteon_capability_unmodeled | approved_accounting_chain | - |
+| tacacs.keys | alteon_capability_unmodeled | alteon_capability_unmodeled | approved_tacacs_scheme, approved_tacacs_key_material, authentication_reference_evidence, local_fallback_access_verified | - |
+| syslog.destinations | alteon_capability_unmodeled | alteon_capability_unmodeled | supported_resource_renderer | - |
+| ntp.associations | - | remediation_unmodeled | supported_resource_renderer | - |
+| tacacs.endpoints | alteon_capability_unmodeled | alteon_capability_unmodeled | supported_resource_renderer, authentication_reference_evidence | - |
 
-## radware requirements
+## centec requirements
 
 Requirements below are capability-level prerequisites. A specific plan may report additional inventory, reference, context, policy or native-profile constraints; inspect every blocked check before execution.
 

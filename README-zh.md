@@ -114,7 +114,7 @@ checks:
 
 `Evidence#resources` 提供不可变的 Syslog、NTP 和 TACACS 对象，保留厂商身份、作用域、选项及来源行，避免将去重地址误用为配置对象。每项 `ConfigurationResource#complete?` 只表示该对象语法是否被完整理解，不代表配置采集完整、引用链已生效或设备合规；未知选项不会复制进资源数据。
 
-厂商代码按命名空间组织：`Baseline::Hillstone::Parser` 和 `Baseline::Hillstone::Document` 同放在 `baseline/hillstone/`；Palo Alto 使用相同布局。六个平台解析器复用 `Baseline::Parser`、`Comware::Parser` 或 `Cisco::Parser`。单个平台可用 `require "baseline/hillstone/parser"` 独立加载；完整评估入口仍为 `require "baseline"`。
+厂商代码按命名空间组织：`Baseline::Hillstone::Parser` 和 `Baseline::Hillstone::Document` 同放在 `baseline/hillstone/`；Palo Alto 使用相同布局。各平台解析器复用 `Baseline::Parser`、`Comware::Parser` 或 `Cisco::Parser`。单个平台可用 `require "baseline/hillstone/parser"` 独立加载；完整评估入口仍为 `require "baseline"`。
 
 解析辅助方法直接描述提取意图：`matching_blocks`、`configured_values`、`last_configured_value`、`configured_state` 和 `parse_acl_source_network`。SNMP 写权限规则统一为 `snmp.write_enabled`，禁止写入时配置 `expected: false`。自定义策略需迁移旧键 `snmp.read_only`；旧类名与规则键不保留兼容别名。
 
@@ -237,6 +237,8 @@ NX-OS 的 SSH-only 修正使用原生全局 Telnet 功能开关，需明确 SSH 
 
 NX-OS SNMP 原生启停保留既有用户和 ACL。启用要求 `existing_snmp_access_verified: true`、完整访问证据，以及启用后投影状态满足配置的 SNMP 策略。见[离线示例](examples/remediation_nxos_snmp_service.rb)。
 
-[全指标能力矩阵](docs/metric-coverage.md)列出 33 项指标在六个适配器及 Centec、Radware 上的审计和生成状态、前提、受阻原因及平台别名。使用 `bundle exec ruby script/coverage.rb` 更新；`bundle exec rake` 会检查文档是否与当前公开 API 一致。条件支持不代表实机验证或全目标完成。
+[全指标能力矩阵](docs/metric-coverage.md)列出 33 项指标在各适配器及 Centec 上的审计和生成状态、前提、受阻原因及平台别名。使用 `bundle exec ruby script/coverage.rb` 更新；`bundle exec rake` 会检查文档是否与当前公开 API 一致。条件支持不代表实机验证或全目标完成。
 
 Cisco IOS/NX-OS NTP 认证修正要求对端兼容性批准、完整静态关联及所有最终关联的既有可信材料；批准的 key 引用更新先于认证启用。见[离线示例](examples/remediation_cisco_ntp_authentication.rb)及[指标说明](docs/baseline-metrics.md)。
+
+Radware 适配器现支持具有产品/版本导出头的 Alteon 31.x/32.x/33.x 原生 NTP 主备槽位审计，包含 `ntp.minimum_servers`、`ntp.servers`、`ntp.associations`；其余指标及命令生成仍未支持。见[示例](examples/radware_ntp.rb)和[配置范围说明](docs/baseline-metrics.md)。

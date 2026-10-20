@@ -4,7 +4,7 @@ require_relative "../lib/baseline"
 require "baseline/remediation"
 
 # 从公开能力接口生成静态交付清单；能力声明不等于配置或实机验收。
-platforms = Baseline::Audit::PARSERS.keys + %w[centec radware]
+platforms = (Baseline::Audit::PARSERS.keys + %w[centec radware]).uniq
 metrics = Baseline::Rule::DEFINITIONS.keys
 coverage = platforms.to_h do |platform|
   audit = Baseline::Audit.capabilities(platform: platform)

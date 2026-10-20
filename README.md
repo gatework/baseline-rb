@@ -95,7 +95,7 @@ Detailed vendor behavior, historical validation notes, and Motor-only integratio
 
 `FactBuilder` assembles configuration evidence; `Policy` supplies approved values; `Evaluator` produces compliance findings. `Acl#permitted_source_networks` returns the IPv4 networks permitted by ordered rules for a protocol and destination port: `nil` means unresolved evidence, while `[]` means no permitted sources. `FactBuilder#record_credential` records safe credential attributes. Partial evidence may establish a conclusive violation, but cannot establish compliance.
 
-Vendor-specific code lives in a vendor namespace: `Baseline::Hillstone::Parser` and `Baseline::Hillstone::Document` reside in `baseline/hillstone/`; Palo Alto uses the same layout. The six platform parsers inherit shared behavior from `Baseline::Parser`, `Comware::Parser`, or `Cisco::Parser`. Load only one platform with `require "baseline/hillstone/parser"`, or load the assessment API with `require "baseline"`.
+Vendor-specific code lives in a vendor namespace: `Baseline::Hillstone::Parser` and `Baseline::Hillstone::Document` reside in `baseline/hillstone/`; Palo Alto uses the same layout. Platform parsers inherit shared behavior from `Baseline::Parser`, `Comware::Parser`, or `Cisco::Parser`. Load only one platform with `require "baseline/hillstone/parser"`, or load the assessment API with `require "baseline"`.
 
 Parser helpers describe the evidence they extract: `matching_blocks`, `configured_values`, `last_configured_value`, `configured_state`, and `parse_acl_source_network`. SNMP write permission uses the policy key `snmp.write_enabled` (`expected: false` to prohibit writes). Update custom policies that used `snmp.read_only`; old class names and rule keys have no compatibility aliases.
 
@@ -222,3 +222,5 @@ Server addresses share one canonical identity in resources, resolved approvals, 
 NX-OS SNMP protocol transitions preserve existing users and ACLs. Activation requires `existing_snmp_access_verified: true`, resolved access evidence and successful evaluation of the configured SNMP policy against the projected enabled state. See the [offline example](examples/remediation_nxos_snmp_service.rb).
 
 Cisco IOS/NX-OS NTP authentication transitions require explicit peer compatibility approval, complete static consumers and existing trusted material for every final association. Approved key-reference updates precede activation. See the [offline example](examples/remediation_cisco_ntp_authentication.rb) and [metric details](docs/baseline-metrics.md).
+
+The Radware adapter now audits native Alteon 31.x/32.x/33.x NTP slot configuration when the export includes its product/version header. It supports `ntp.minimum_servers`, `ntp.servers` and `ntp.associations`; other metrics and command generation remain unsupported. See the [example](examples/radware_ntp.rb) and [profile limitations](docs/baseline-metrics.md).
