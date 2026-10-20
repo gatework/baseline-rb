@@ -394,4 +394,16 @@ NX-OS 使用全局 default/console 登录方法，不套用 IOS 的逐线命名�
 
 全局 `proto` 仅在已确认分支（32.4.11+、32.6.1+、后续 32.x 和 33.x）解析；每槽位协议只开放有变更依据的 33.0.14+ 分支，不将该能力推定到其他 33.x 分支。显式槽位协议独立，`inherit` 和旧格式由最后全局协议补充；未声明默认时 protocol 保持缺失，请求比较该属性得到 unknown。继承属性的来源包含全局声明行。TLS 归一化为 `secure-tcp`，不声称证书或加密连接验收。
 
-8 份实际备份共 16 个槽位通过独立非秘密字段对照；缺少完整功能启用证据，所以原活动判定仍为 unknown。合成启用状态只用于离线验证，不是组织批准或真实配置变更。当前共六项 Alteon 审计指标；其余 27 项与命令生成仍未支持。见[公开示例](../examples/radware_syslog.rb)、[原生命令说明](https://support.radware.com/app/answers/answer_view/a_id/1010676/~/configuring-alteon-to-send-syslog-alert-in-case-the-configuration-was-changed)、[功能开关语义](https://support.radware.com/app/answers/answer_view/a_id/1024484/~/enable-and-disable-syslog-log-feature-)及 [33.0.14 协议变更](https://portals.radware.com/ReleaseNotes/Alteon_Release_Notes_33_0_15_0/Alteon_Release_Notes/AlteonOS-33_0_15_0-RN.1.23.html)。
+8 份实际备份共 16 个槽位通过独立非秘密字段对照；缺少完整功能启用证据，所以原活动判定仍为 unknown。合成启用状态只用于离线验证，不是组织批准或真实配置变更。NTP/Syslog 合计六项审计指标；TACACS 支持范围见下节，其他未建模指标与命令生成仍未支持。见[公开示例](../examples/radware_syslog.rb)、[原生命令说明](https://support.radware.com/app/answers/answer_view/a_id/1010676/~/configuring-alteon-to-send-syslog-alert-in-case-the-configuration-was-changed)、[功能开关语义](https://support.radware.com/app/answers/answer_view/a_id/1024484/~/enable-and-disable-syslog-log-feature-)及 [33.0.14 协议变更](https://portals.radware.com/ReleaseNotes/Alteon_Release_Notes_33_0_15_0/Alteon_Release_Notes/AlteonOS-33_0_15_0-RN.1.23.html)。
+
+## Radware Alteon TACACS 目标与终端 AAA
+
+新增 `tacacs.minimum_servers`、`tacacs.servers`、`tacacs.endpoints`、`tacacs.keys`，以及有范围限制的 `tacacs.login`、`tacacs.authorization`、`tacacs.accounting`。原生 `/c/sys/tacacs` 主备槽位保留 name/priority，role 使用 all 表示共用后端，不表示所有 AAA 角色已启用；资源绑定仍为未知，不伪造 Comware domain。活动目标要求明确 on，off 保留配置对象但返回空活动集合。重复地址去重计数，主备对象仍独立。
+
+`secret/esecret` 与 `secret2/esecret2` 分别归入主、备材料，只输出存在性、格式类别和行号；不能由主材料推定次材料。缺失、掩码或不明材料为 unknown；明确清除的已配置槽位为偏离。opaque_encrypted 仅表示原生编码字段，不证明算法、有效解密、强度或对端一致。port/timeout 只保留显式原生命令数值，不补默认值或转换单位；坏的最终值阻止相关判定。IPv6 仅在已有文档证明的 32.4.2+ 分支及 33.x 模型中解析，不套用到旧版本。
+
+认证的正向判定目前限于本地优先功能引入前的已确认 profile（本适配器内为 31.0.8 之前）、明确 TACACS on、有效非空目标和明确竞争 RADIUS off。31.0.8 及后续版本的发布说明证明了新增本地优先能力，但现有原生命令映射证据不足，因此即使看到 local 字段也保持认证优先级 unknown；不会产生无依据的合规或违规结论。typed `tacacs.alteon` 保留原生控制和优先级证据是否完整，不将 secbd 恢复能力或 cmap 权限级别映射当作认证方法链。
+
+cauth 与 clog 分别表示终端命令授权、命令日志。明确停用可独立证明该角色未开启；正向命令日志判定同时要求已确认的认证及命令授权。能力矩阵将认证标为 partial，并将授权/计费标为终端命令范围 partial；不证明 Web、SNMP、文件复制等路径的完整授权或审计，不证明服务器可达或恢复账号可用。其余未解析设置、竞争服务状态、材料或优先级均保留 unknown，部分输入不产生 pass。当前 13 项 Alteon 指标有模型，其余 20 项及所有配置生成仍未支持。
+
+见[离线示例](../examples/radware_tacacs.rb)、[Radware TACACS 原生参考](https://support.radware.com/ci/okcsFattach/getFile/15732/KB-ID-2790-TACACS-in-Alteon_1-1.pdf)、[31.0.8 本地优先变更](https://portals.radware.com/ReleaseNotes/Alteon_Release_Notes_31_0_19_0/Alteon_Release_Notes/AlteonOS-31_0_19_0-RN.1.17.html)及 Radware《Command Line Interface Application Guide 32.4.2》（RDWR-ALOS-V3242_CLIAG2002，第 80–81 页，原生命令和 IPv6；只证明文档 profile，不等于实际设备验收）。

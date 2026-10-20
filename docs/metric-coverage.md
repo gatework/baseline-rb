@@ -32,15 +32,15 @@ All 30 default and 3 optional metrics are listed. Audit support describes modele
 | services.disabled | supported / conditional | supported / conditional | supported / conditional | supported / conditional | partial / unsupported | partial / unsupported | unsupported / unsupported | unsupported / unsupported |
 | credentials.storage | supported / unsupported | supported / unsupported | supported / unsupported | supported / unsupported | supported / unsupported | supported / unsupported | unsupported / unsupported | unsupported / unsupported |
 | credentials.strength | supported / unsupported | supported / unsupported | supported / unsupported | supported / unsupported | supported / unsupported | supported / unsupported | unsupported / unsupported | unsupported / unsupported |
-| tacacs.minimum_servers | supported / conditional | supported / unsupported | supported / unsupported | supported / unsupported | supported / unsupported | supported / unsupported | unsupported / unsupported | unsupported / unsupported |
-| tacacs.servers | supported / conditional | supported / unsupported | supported / unsupported | supported / unsupported | supported / unsupported | supported / unsupported | unsupported / unsupported | unsupported / unsupported |
-| tacacs.login | supported / conditional | supported / unsupported | supported / unsupported | supported / conditional | supported / unsupported | supported / unsupported | unsupported / unsupported | unsupported / unsupported |
-| tacacs.authorization | supported / conditional | supported / unsupported | supported / unsupported | supported / conditional | supported / unsupported | unsupported / unsupported | unsupported / unsupported | unsupported / unsupported |
-| tacacs.accounting | supported / conditional | supported / unsupported | supported / unsupported | supported / conditional | unsupported / unsupported | unsupported / unsupported | unsupported / unsupported | unsupported / unsupported |
-| tacacs.keys | supported / unsupported | supported / unsupported | supported / unsupported | supported / unsupported | supported / unsupported | supported / unsupported | unsupported / unsupported | unsupported / unsupported |
+| tacacs.minimum_servers | supported / conditional | supported / unsupported | supported / unsupported | supported / unsupported | supported / unsupported | supported / unsupported | supported / unsupported | unsupported / unsupported |
+| tacacs.servers | supported / conditional | supported / unsupported | supported / unsupported | supported / unsupported | supported / unsupported | supported / unsupported | supported / unsupported | unsupported / unsupported |
+| tacacs.login | supported / conditional | supported / unsupported | supported / unsupported | supported / conditional | supported / unsupported | supported / unsupported | partial / unsupported | unsupported / unsupported |
+| tacacs.authorization | supported / conditional | supported / unsupported | supported / unsupported | supported / conditional | supported / unsupported | unsupported / unsupported | partial / unsupported | unsupported / unsupported |
+| tacacs.accounting | supported / conditional | supported / unsupported | supported / unsupported | supported / conditional | unsupported / unsupported | unsupported / unsupported | partial / unsupported | unsupported / unsupported |
+| tacacs.keys | supported / unsupported | supported / unsupported | supported / unsupported | supported / unsupported | supported / unsupported | supported / unsupported | supported / unsupported | unsupported / unsupported |
 | syslog.destinations | supported / conditional | supported / conditional | supported / conditional | supported / conditional | supported / conditional | supported / conditional | supported / unsupported | unsupported / unsupported |
 | ntp.associations | supported / conditional | supported / conditional | supported / conditional | supported / conditional | supported / conditional | supported / conditional | supported / unsupported | unsupported / unsupported |
-| tacacs.endpoints | supported / conditional | supported / unsupported | supported / unsupported | supported / unsupported | supported / unsupported | supported / unsupported | unsupported / unsupported | unsupported / unsupported |
+| tacacs.endpoints | supported / conditional | supported / unsupported | supported / unsupported | supported / unsupported | supported / unsupported | supported / unsupported | supported / unsupported | unsupported / unsupported |
 
 ## Platform aliases
 
@@ -332,15 +332,15 @@ Requirements below are capability-level prerequisites. A specific plan may repor
 | services.disabled | alteon_capability_unmodeled | alteon_capability_unmodeled | - | - |
 | credentials.storage | alteon_capability_unmodeled | alteon_capability_unmodeled | credential_object_evidence, approved_replacement_credential, supported_protected_storage_format, manual_rotation_procedure | - |
 | credentials.strength | alteon_capability_unmodeled | alteon_capability_unmodeled | credential_object_evidence, external_password_strength_evidence, approved_replacement_for_observed_weak_passwords, manual_rotation_procedure | - |
-| tacacs.minimum_servers | alteon_capability_unmodeled | alteon_capability_unmodeled | approved_tacacs_targets | - |
-| tacacs.servers | alteon_capability_unmodeled | alteon_capability_unmodeled | approved_tacacs_endpoints, authentication_reference_evidence | - |
-| tacacs.login | alteon_capability_unmodeled | alteon_capability_unmodeled | approved_authentication_chain, local_fallback_evidence | - |
-| tacacs.authorization | alteon_capability_unmodeled | alteon_capability_unmodeled | approved_authorization_chain | - |
-| tacacs.accounting | alteon_capability_unmodeled | alteon_capability_unmodeled | approved_accounting_chain | - |
-| tacacs.keys | alteon_capability_unmodeled | alteon_capability_unmodeled | approved_tacacs_scheme, approved_tacacs_key_material, authentication_reference_evidence, local_fallback_access_verified | - |
+| tacacs.minimum_servers | - | remediation_unmodeled | approved_tacacs_targets | - |
+| tacacs.servers | - | remediation_unmodeled | approved_tacacs_endpoints, authentication_reference_evidence | - |
+| tacacs.login | native_priority_semantics_unresolved | native_priority_semantics_unresolved | approved_authentication_chain, local_fallback_evidence | - |
+| tacacs.authorization | terminal_command_scope | terminal_command_scope | approved_authorization_chain | - |
+| tacacs.accounting | terminal_command_scope | terminal_command_scope | approved_accounting_chain | - |
+| tacacs.keys | - | remediation_unmodeled | approved_tacacs_scheme, approved_tacacs_key_material, authentication_reference_evidence, local_fallback_access_verified | - |
 | syslog.destinations | - | remediation_unmodeled | supported_resource_renderer | - |
 | ntp.associations | - | remediation_unmodeled | supported_resource_renderer | - |
-| tacacs.endpoints | alteon_capability_unmodeled | alteon_capability_unmodeled | supported_resource_renderer, authentication_reference_evidence | - |
+| tacacs.endpoints | - | remediation_unmodeled | supported_resource_renderer, authentication_reference_evidence | - |
 
 ## centec requirements
 

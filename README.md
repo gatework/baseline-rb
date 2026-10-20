@@ -223,6 +223,8 @@ NX-OS SNMP protocol transitions preserve existing users and ACLs. Activation req
 
 Cisco IOS/NX-OS NTP authentication transitions require explicit peer compatibility approval, complete static consumers and existing trusted material for every final association. Approved key-reference updates precede activation. See the [offline example](examples/remediation_cisco_ntp_authentication.rb) and [metric details](docs/baseline-metrics.md).
 
-The Radware adapter now audits native Alteon 31.x/32.x/33.x NTP slot configuration when the export includes its product/version header. It supports the three NTP and three Syslog target/object metrics; remaining metrics and command generation remain unsupported. Syslog activity requires explicit feature-logging evidence, while object audits retain configured slots separately. See the [example](examples/radware_ntp.rb) and [profile limitations](docs/baseline-metrics.md).
+The Radware adapter now audits native Alteon 31.x/32.x/33.x NTP slot configuration when the export includes its product/version header. It supports the three NTP and three Syslog target/object metrics plus TACACS endpoint/material audits; TACACS role checks retain their priority and terminal-scope limitations. Remaining metrics and command generation remain unsupported. Syslog activity requires explicit feature-logging evidence, while object audits retain configured slots separately. See the [example](examples/radware_ntp.rb) and [profile limitations](docs/baseline-metrics.md).
 
 See the [Alteon Syslog example](examples/radware_syslog.rb) for version-gated slot transport inheritance and explicit logging prerequisites.
+
+The [Alteon TACACS example](examples/radware_tacacs.rb) separates known server/material evidence from unresolved native authentication priority and command-role evidence.

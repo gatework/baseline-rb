@@ -243,4 +243,6 @@ Cisco IOS/NX-OS NTP 认证修正要求对端兼容性批准、完整静态关联
 
 Radware 适配器现支持具有产品/版本导出头的 Alteon 31.x/32.x/33.x 原生 NTP 主备槽位审计，包含 `ntp.minimum_servers`、`ntp.servers`、`ntp.associations`；Syslog 目标审计见下文；其余领域及命令生成仍未支持。见[示例](examples/radware_ntp.rb)和[配置范围说明](docs/baseline-metrics.md)。
 
-Alteon 另支持 `syslog.minimum_servers`、`syslog.servers`、`syslog.destinations`，分别核查活动目标和已配置槽位。活动判定要求明确日志功能证据；协议继承和版本边界不会用默认值补齐。见[Syslog 示例](examples/radware_syslog.rb)。其余 27 项指标和命令生成仍未支持。
+Alteon 另支持 `syslog.minimum_servers`、`syslog.servers`、`syslog.destinations`，分别核查活动目标和已配置槽位。活动判定要求明确日志功能证据；协议继承和版本边界不会用默认值补齐。见[Syslog 示例](examples/radware_syslog.rb)。TACACS 支持范围见下文；其他未建模指标和命令生成仍未支持。
+
+Alteon 新增 TACACS 主备目标、材料存在性和对象审计，并提供有范围限制的认证、终端命令授权/计费检查。新版认证优先级映射尚待核验，不能仅凭 on、secbd 或 local 字段判为通过。见[TACACS 示例](examples/radware_tacacs.rb)。当前共 13 项建模指标（含 3 项有限能力）；其余 20 项及配置生成仍未支持。

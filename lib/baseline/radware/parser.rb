@@ -4,6 +4,7 @@ require_relative "../parser"
 require_relative "document"
 require_relative "ntp_configuration"
 require_relative "syslog_configuration"
+require_relative "tacacs_configuration"
 
 module Baseline
   module Radware
@@ -11,8 +12,12 @@ module Baseline
     class Parser < Baseline::Parser
       include NtpConfiguration
       include SyslogConfiguration
-      SUPPORTED_FACTS = %w[ntp.servers ntp.associations syslog.servers syslog.destinations].freeze
+      include TacacsConfiguration
+      SUPPORTED_FACTS = %w[ntp.servers ntp.associations syslog.servers syslog.destinations
+        tacacs.servers tacacs.keys_present tacacs.login tacacs.authorization tacacs.accounting tacacs.endpoints].freeze
       UNSUPPORTED_FACTS = (Baseline::Parser::SUPPORTED_FACTS - SUPPORTED_FACTS).to_h { |fact| [ fact, :alteon_capability_unmodeled ] }.freeze
+
+      PARTIAL_FACTS = { "tacacs.login" => :native_priority_semantics_unresolved, "tacacs.authorization" => :terminal_command_scope, "tacacs.accounting" => :terminal_command_scope }.freeze
 
       private
 
@@ -63,6 +68,11 @@ module Baseline
         sources.merge!(log_sources)
         resources.concat(log_resources)
         issues.concat(domain_issues).concat(log_issues)
+        aaa_facts, aaa_sources, aaa_resources, aaa_issues = parse_tacacs_configuration(entries, version: versions.first)
+        facts.merge!(aaa_facts)
+        sources.merge!(aaa_sources)
+        resources.concat(aaa_resources)
+        issues.concat(aaa_issues)
         UNSUPPORTED_FACTS.each_key { |fact| issues << { code: :unsupported_capability, fact: fact } }
         status = complete && document.issues.empty? ? :complete : :partial
         CtxParser::Result.new(status: status, records: [ { "facts" => facts, "sources" => sources, "resources" => resources } ], issues: issues)
