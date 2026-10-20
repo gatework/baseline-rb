@@ -404,6 +404,18 @@ NX-OS 使用全局 default/console 登录方法，不套用 IOS 的逐线命名�
 
 认证的正向判定目前限于本地优先功能引入前的已确认 profile（本适配器内为 31.0.8 之前）、明确 TACACS on、有效非空目标和明确竞争 RADIUS off。31.0.8 及后续版本的发布说明证明了新增本地优先能力，但现有原生命令映射证据不足，因此即使看到 local 字段也保持认证优先级 unknown；不会产生无依据的合规或违规结论。typed `tacacs.alteon` 保留原生控制和优先级证据是否完整，不将 secbd 恢复能力或 cmap 权限级别映射当作认证方法链。
 
-cauth 与 clog 分别表示终端命令授权、命令日志。明确停用可独立证明该角色未开启；正向命令日志判定同时要求已确认的认证及命令授权。能力矩阵将认证标为 partial，并将授权/计费标为终端命令范围 partial；不证明 Web、SNMP、文件复制等路径的完整授权或审计，不证明服务器可达或恢复账号可用。其余未解析设置、竞争服务状态、材料或优先级均保留 unknown，部分输入不产生 pass。当前 13 项 Alteon 指标有模型，其余 20 项及所有配置生成仍未支持。
+cauth 与 clog 分别表示终端命令授权、命令日志。明确停用可独立证明该角色未开启；正向命令日志判定同时要求已确认的认证及命令授权。能力矩阵将认证标为 partial，并将授权/计费标为终端命令范围 partial；不证明 Web、SNMP、文件复制等路径的完整授权或审计，不证明服务器可达或恢复账号可用。其余未解析设置、竞争服务状态、材料或优先级均保留 unknown，部分输入不产生 pass。上述 NTP/Syslog/TACACS 合计 13 项有模型；管理服务与来源支持见下节，其他未建模领域及所有配置生成仍未支持。
 
 见[离线示例](../examples/radware_tacacs.rb)、[Radware TACACS 原生参考](https://support.radware.com/ci/okcsFattach/getFile/15732/KB-ID-2790-TACACS-in-Alteon_1-1.pdf)、[31.0.8 本地优先变更](https://portals.radware.com/ReleaseNotes/Alteon_Release_Notes_31_0_19_0/Alteon_Release_Notes/AlteonOS-31_0_19_0-RN.1.17.html)及 Radware《Command Line Interface Application Guide 32.4.2》（RDWR-ALOS-V3242_CLIAG2002，第 80–81 页，原生命令和 IPv6；只证明文档 profile，不等于实际设备验收）。
+
+## Radware Alteon 管理服务与逐协议来源
+
+新增 `ssh.enabled` 和有范围限制的 `services.disabled`、`management.acl_bound`、`management.acl_restricted`、`management.sources`。只在已确认完整、合法的原生产品导出中使用厂商已声明的 SSH/HTTPS 配置默认启用状态；显式控制按最后声明归约，损坏声明不能复用旧值。`management.alteon_services.documented_defaults_used` 标明默认值来源，不能将其他命令行充作 SSH 开关的来源。SSHD 的 on/off 控制 SSH，ena/dis 控制 SCP apply/save 权限，二者独立。SSH 版本、密钥可用性、网络可达性不由这些开关证明。
+
+Telnet 和 HTTP 可通过不需 apply/save 的运行命令改变，导出未含声明不能证明当前已关闭，因此保持 unknown；HTTP debug 状态、FTP/TFTP/Finger 等仍未建模。显式 Telnet/HTTPS 声明可独立参与服务判定。`services.disabled` 为 partial，缺少任何被要求关闭服务的状态均不能 pass；额外 vADC 范围不完整时不由全局状态证明全部已关闭，已确认启用的全局服务仍能报告偏离。
+
+来源表 `/c/sys/access/mgmt/add` 按 IPv4 网络、掩码和协议集合解释。某协议没有条目时默认不受该表限制，其他协议的条目不能替代它；绑定存在也不意味着来源已收紧。对明确启用及可能启用的 SSH/Telnet/HTTPS/HTTP 分别计算来源，再比较必然允许与可能允许的并集。仅当两者相同时输出确定的来源集合；存在未限定的未知运行协议时，不把它静默排除，也不将可能暴露误报为确定偏离。`all` 在现有资料中的 HTTP 选择范围不充分，保留该部分不确定性，不能用于无依据的完整 HTTP 限制证明。
+
+重复相同条目及协议顺序可归一化；同网络但不同选择器的更新/叠加语义未核验时保持 unknown。表超过已确认的 128 行范围、坏掩码、非法协议、未建模撤销、IPv6 来源表或额外 vADC 上下文均阻止来源合规结论。空表不是 deny-all。三项管理来源能力为 IPv4 协议范围 partial，不代表其他入口、数据口/VLAN 控制或实机访问已经验证。当前共 18 项 Alteon 指标有模型，含 7 项有限能力；其余 15 项及所有配置生成仍未支持。
+
+见[离线示例](../examples/radware_management.rb)、[原生远程服务与运行状态说明](https://support.radware.com/app/answers/answer_view/a_id/16443/~/enabling-remote-access-to-alteon-device)、[逐协议来源表说明](https://support.radware.com/app/answers/answer_view/a_id/1018174/~/how-to-restrict-alteon-management-access-to-specific-networks)及 Radware CLIAG 32.4.2 第 71、81–83 页（每协议缺省放行和 SCP 权限）。

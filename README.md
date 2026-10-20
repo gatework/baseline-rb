@@ -228,3 +228,5 @@ The Radware adapter now audits native Alteon 31.x/32.x/33.x NTP slot configurati
 See the [Alteon Syslog example](examples/radware_syslog.rb) for version-gated slot transport inheritance and explicit logging prerequisites.
 
 The [Alteon TACACS example](examples/radware_tacacs.rb) separates known server/material evidence from unresolved native authentication priority and command-role evidence.
+
+The [Alteon management example](examples/radware_management.rb) audits SSH state and protocol-specific IPv4 source restrictions while retaining unknown runtime services. SSH/SCP switches are independent; source rows for one protocol do not restrict others. Audit coverage now models 18 metrics on this adapter, including 7 partial capabilities; remaining metrics and command generation stay unsupported.

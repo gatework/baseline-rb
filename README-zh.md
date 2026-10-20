@@ -245,4 +245,6 @@ Radware 适配器现支持具有产品/版本导出头的 Alteon 31.x/32.x/33.x 
 
 Alteon 另支持 `syslog.minimum_servers`、`syslog.servers`、`syslog.destinations`，分别核查活动目标和已配置槽位。活动判定要求明确日志功能证据；协议继承和版本边界不会用默认值补齐。见[Syslog 示例](examples/radware_syslog.rb)。TACACS 支持范围见下文；其他未建模指标和命令生成仍未支持。
 
-Alteon 新增 TACACS 主备目标、材料存在性和对象审计，并提供有范围限制的认证、终端命令授权/计费检查。新版认证优先级映射尚待核验，不能仅凭 on、secbd 或 local 字段判为通过。见[TACACS 示例](examples/radware_tacacs.rb)。当前共 13 项建模指标（含 3 项有限能力）；其余 20 项及配置生成仍未支持。
+Alteon 新增 TACACS 主备目标、材料存在性和对象审计，并提供有范围限制的认证、终端命令授权/计费检查。新版认证优先级映射尚待核验，不能仅凭 on、secbd 或 local 字段判为通过。见[TACACS 示例](examples/radware_tacacs.rb)。NTP/Syslog/TACACS 合计 13 项已有模型（含 3 项有限能力）；管理服务与来源支持见下文，其他未建模领域及配置生成仍未支持。
+
+Alteon 另支持 SSH 开关及有范围限制的服务、逐协议 IPv4 管理来源审计。SSH on/off 不与 SCP ena/dis 混用，Telnet/HTTP 未观测的运行状态不会当成关闭。见[管理来源示例](examples/radware_management.rb)。当前共 18 项建模指标，其中 7 项为有限能力；其余 15 项及所有配置生成仍未支持。

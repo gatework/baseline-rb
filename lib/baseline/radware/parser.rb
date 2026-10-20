@@ -5,6 +5,7 @@ require_relative "document"
 require_relative "ntp_configuration"
 require_relative "syslog_configuration"
 require_relative "tacacs_configuration"
+require_relative "management_configuration"
 
 module Baseline
   module Radware
@@ -13,11 +14,15 @@ module Baseline
       include NtpConfiguration
       include SyslogConfiguration
       include TacacsConfiguration
+      include ManagementConfiguration
       SUPPORTED_FACTS = %w[ntp.servers ntp.associations syslog.servers syslog.destinations
-        tacacs.servers tacacs.keys_present tacacs.login tacacs.authorization tacacs.accounting tacacs.endpoints].freeze
+        tacacs.servers tacacs.keys_present tacacs.login tacacs.authorization tacacs.accounting tacacs.endpoints
+        ssh.enabled services management.acl.bound management.acl.restricted management.acl.sources].freeze
       UNSUPPORTED_FACTS = (Baseline::Parser::SUPPORTED_FACTS - SUPPORTED_FACTS).to_h { |fact| [ fact, :alteon_capability_unmodeled ] }.freeze
 
-      PARTIAL_FACTS = { "tacacs.login" => :native_priority_semantics_unresolved, "tacacs.authorization" => :terminal_command_scope, "tacacs.accounting" => :terminal_command_scope }.freeze
+      PARTIAL_FACTS = { "tacacs.login" => :native_priority_semantics_unresolved, "tacacs.authorization" => :terminal_command_scope, "tacacs.accounting" => :terminal_command_scope,
+        "services" => :runtime_service_states_unobservable, "management.acl.bound" => :ipv4_management_protocol_scope,
+        "management.acl.restricted" => :ipv4_management_protocol_scope, "management.acl.sources" => :ipv4_management_protocol_scope }.freeze
 
       private
 
@@ -73,6 +78,11 @@ module Baseline
         sources.merge!(aaa_sources)
         resources.concat(aaa_resources)
         issues.concat(aaa_issues)
+        access_facts, access_sources, access_resources, access_issues = parse_management_configuration(entries, complete: complete && document.issues.empty?)
+        facts.merge!(access_facts)
+        sources.merge!(access_sources)
+        resources.concat(access_resources)
+        issues.concat(access_issues)
         UNSUPPORTED_FACTS.each_key { |fact| issues << { code: :unsupported_capability, fact: fact } }
         status = complete && document.issues.empty? ? :complete : :partial
         CtxParser::Result.new(status: status, records: [ { "facts" => facts, "sources" => sources, "resources" => resources } ], issues: issues)

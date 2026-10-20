@@ -22,14 +22,14 @@ All 30 default and 3 optional metrics are listed. Audit support describes modele
 | syslog.minimum_servers | supported / conditional | supported / conditional | supported / conditional | supported / conditional | supported / conditional | supported / conditional | supported / unsupported | unsupported / unsupported |
 | syslog.servers | supported / conditional | supported / conditional | supported / conditional | supported / conditional | supported / conditional | supported / conditional | supported / unsupported | unsupported / unsupported |
 | syslog.source | supported / conditional | supported / conditional | supported / conditional | supported / conditional | supported / unsupported | supported / conditional | unsupported / unsupported | unsupported / unsupported |
-| ssh.enabled | supported / conditional | supported / conditional | supported / unsupported | supported / conditional | supported / unsupported | supported / unsupported | unsupported / unsupported | unsupported / unsupported |
+| ssh.enabled | supported / conditional | supported / conditional | supported / unsupported | supported / conditional | supported / unsupported | supported / unsupported | supported / unsupported | unsupported / unsupported |
 | ssh.versions | supported / conditional | supported / conditional | supported / conditional | supported / unsupported | unsupported / unsupported | unsupported / unsupported | unsupported / unsupported | unsupported / unsupported |
 | ssh.vty_ssh_only | supported / conditional | supported / conditional | supported / conditional | supported / conditional | unsupported / unsupported | unsupported / unsupported | unsupported / unsupported | unsupported / unsupported |
 | ssh.vty_aaa | supported / conditional | supported / conditional | supported / unsupported | supported / conditional | unsupported / unsupported | unsupported / unsupported | unsupported / unsupported | unsupported / unsupported |
-| management.acl_bound | supported / conditional | supported / conditional | supported / conditional | supported / unsupported | supported / unsupported | supported / unsupported | unsupported / unsupported | unsupported / unsupported |
-| management.acl_restricted | supported / conditional | supported / conditional | supported / conditional | supported / unsupported | supported / unsupported | supported / unsupported | unsupported / unsupported | unsupported / unsupported |
-| management.sources | supported / conditional | supported / conditional | supported / conditional | supported / unsupported | supported / unsupported | supported / unsupported | unsupported / unsupported | unsupported / unsupported |
-| services.disabled | supported / conditional | supported / conditional | supported / conditional | supported / conditional | partial / unsupported | partial / unsupported | unsupported / unsupported | unsupported / unsupported |
+| management.acl_bound | supported / conditional | supported / conditional | supported / conditional | supported / unsupported | supported / unsupported | supported / unsupported | partial / unsupported | unsupported / unsupported |
+| management.acl_restricted | supported / conditional | supported / conditional | supported / conditional | supported / unsupported | supported / unsupported | supported / unsupported | partial / unsupported | unsupported / unsupported |
+| management.sources | supported / conditional | supported / conditional | supported / conditional | supported / unsupported | supported / unsupported | supported / unsupported | partial / unsupported | unsupported / unsupported |
+| services.disabled | supported / conditional | supported / conditional | supported / conditional | supported / conditional | partial / unsupported | partial / unsupported | partial / unsupported | unsupported / unsupported |
 | credentials.storage | supported / unsupported | supported / unsupported | supported / unsupported | supported / unsupported | supported / unsupported | supported / unsupported | unsupported / unsupported | unsupported / unsupported |
 | credentials.strength | supported / unsupported | supported / unsupported | supported / unsupported | supported / unsupported | supported / unsupported | supported / unsupported | unsupported / unsupported | unsupported / unsupported |
 | tacacs.minimum_servers | supported / conditional | supported / unsupported | supported / unsupported | supported / unsupported | supported / unsupported | supported / unsupported | supported / unsupported | unsupported / unsupported |
@@ -322,14 +322,14 @@ Requirements below are capability-level prerequisites. A specific plan may repor
 | syslog.minimum_servers | - | remediation_unmodeled | approved_syslog_targets | - |
 | syslog.servers | - | remediation_unmodeled | approved_syslog_destinations | - |
 | syslog.source | alteon_capability_unmodeled | alteon_capability_unmodeled | - | - |
-| ssh.enabled | alteon_capability_unmodeled | alteon_capability_unmodeled | existing_key_material, management_endpoint_scope | - |
+| ssh.enabled | - | remediation_unmodeled | existing_key_material, management_endpoint_scope | - |
 | ssh.versions | alteon_capability_unmodeled | alteon_capability_unmodeled | - | - |
 | ssh.vty_ssh_only | alteon_capability_unmodeled | alteon_capability_unmodeled | management_endpoint_scope, existing_ssh_service | - |
 | ssh.vty_aaa | alteon_capability_unmodeled | alteon_capability_unmodeled | approved_authentication_chain | - |
-| management.acl_bound | alteon_capability_unmodeled | alteon_capability_unmodeled | approved_acl_identity, approved_access_targets, shared_reference_evidence | - |
-| management.acl_restricted | alteon_capability_unmodeled | alteon_capability_unmodeled | approved_acl_identity, approved_access_targets, shared_reference_evidence | - |
-| management.sources | alteon_capability_unmodeled | alteon_capability_unmodeled | approved_acl_identity, approved_access_targets, shared_reference_evidence | - |
-| services.disabled | alteon_capability_unmodeled | alteon_capability_unmodeled | - | - |
+| management.acl_bound | ipv4_management_protocol_scope | ipv4_management_protocol_scope | approved_acl_identity, approved_access_targets, shared_reference_evidence | - |
+| management.acl_restricted | ipv4_management_protocol_scope | ipv4_management_protocol_scope | approved_acl_identity, approved_access_targets, shared_reference_evidence | - |
+| management.sources | ipv4_management_protocol_scope | ipv4_management_protocol_scope | approved_acl_identity, approved_access_targets, shared_reference_evidence | - |
+| services.disabled | runtime_service_states_unobservable | runtime_service_states_unobservable | - | - |
 | credentials.storage | alteon_capability_unmodeled | alteon_capability_unmodeled | credential_object_evidence, approved_replacement_credential, supported_protected_storage_format, manual_rotation_procedure | - |
 | credentials.strength | alteon_capability_unmodeled | alteon_capability_unmodeled | credential_object_evidence, external_password_strength_evidence, approved_replacement_for_observed_weak_passwords, manual_rotation_procedure | - |
 | tacacs.minimum_servers | - | remediation_unmodeled | approved_tacacs_targets | - |

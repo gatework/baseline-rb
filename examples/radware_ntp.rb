@@ -7,8 +7,8 @@ text = "script start \"Alteon Application Switch configuration\" 4\n/* Version 3
 policy = Baseline::Policy.new("version" => 1, "checks" => {
   "ntp.minimum_servers" => { "expected" => 2 },
   "ntp.servers" => { "expected" => %w[192.0.2.10 192.0.2.11] },
-  "ssh.enabled" => { "expected" => true }
+  "ssh.versions" => { "expected" => [ "2" ] }
 })
 report = Baseline::Audit.new(policy: policy).call(configuration: text, platform: "radware", complete: true)
-raise "Expected native slots and explicit unmodeled SSH" unless report.findings.map(&:status) == [ :pass, :pass, :unknown ]
+raise "Expected native slots and explicit unmodeled SSH versions" unless report.findings.map(&:status) == [ :pass, :pass, :unknown ]
 puts report.to_text

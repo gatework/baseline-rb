@@ -4,6 +4,10 @@ Changes to the public contract are recorded here. Versions follow Semantic Versi
 
 ## Unreleased
 
+- Isolate Alteon text-import PEM bodies from command and version parsing; malformed or truncated imports keep the input partial.
+
+- Audit Alteon SSH state, partial management-service state and per-protocol IPv4 management sources. Separate SSH on/off from SCP permissions, retain unobservable Telnet/HTTP runtime state, and compare guaranteed/possible source sets without inventing deny-all or protocol coverage. Unknown scopes, ambiguous duplicate rows and unsupported source syntax remain unknown.
+
 - Audit Alteon TACACS primary/secondary endpoints and material presence independently, retaining exact slot identities and explicit attributes. Separate authentication, terminal command authorization and command accounting; newer priority semantics remain unknown until native mapping is verified, and masked/missing secondary material cannot borrow primary evidence.
 
 - Audit Alteon Syslog destination slots, exact severity/facility/module/port attributes and version-gated transport inheritance. Keep configured objects separate from active destinations; unresolved logging features or defaults cannot certify forwarding, and disabling one feature does not disable every other feature.
