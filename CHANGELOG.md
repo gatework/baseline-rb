@@ -4,6 +4,8 @@ Changes to the public contract are recorded here. Versions follow Semantic Versi
 
 ## Unreleased
 
+- Audit Alteon Syslog destination slots, exact severity/facility/module/port attributes and version-gated transport inheritance. Keep configured objects separate from active destinations; unresolved logging features or defaults cannot certify forwarding, and disabling one feature does not disable every other feature.
+
 - Audit Alteon 31.x/32.x/33.x native NTP primary/secondary slots through the Radware adapter. Require native product/version export evidence, retain slot identities and provenance, distinguish active from disabled configuration, and keep the other 30 metrics and command generation explicitly unsupported.
 
 - Plan Cisco IOS/NX-OS NTP authentication transitions using resolved existing key material, trusted-key declarations, complete static association references and explicit peer compatibility approval. Jointly approved key-reference updates precede activation; unknown dynamic/interface consumers and malformed final controls remain blocked.

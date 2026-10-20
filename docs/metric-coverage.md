@@ -19,8 +19,8 @@ All 30 default and 3 optional metrics are listed. Audit support describes modele
 | ntp.servers | supported / conditional | supported / conditional | supported / conditional | supported / conditional | supported / conditional | supported / conditional | supported / unsupported | unsupported / unsupported |
 | ntp.authentication | supported / conditional | supported / conditional | supported / conditional | supported / conditional | supported / conditional | supported / unsupported | unsupported / unsupported | unsupported / unsupported |
 | ntp.source | supported / conditional | supported / conditional | supported / conditional | supported / conditional | supported / conditional | supported / conditional | unsupported / unsupported | unsupported / unsupported |
-| syslog.minimum_servers | supported / conditional | supported / conditional | supported / conditional | supported / conditional | supported / conditional | supported / conditional | unsupported / unsupported | unsupported / unsupported |
-| syslog.servers | supported / conditional | supported / conditional | supported / conditional | supported / conditional | supported / conditional | supported / conditional | unsupported / unsupported | unsupported / unsupported |
+| syslog.minimum_servers | supported / conditional | supported / conditional | supported / conditional | supported / conditional | supported / conditional | supported / conditional | supported / unsupported | unsupported / unsupported |
+| syslog.servers | supported / conditional | supported / conditional | supported / conditional | supported / conditional | supported / conditional | supported / conditional | supported / unsupported | unsupported / unsupported |
 | syslog.source | supported / conditional | supported / conditional | supported / conditional | supported / conditional | supported / unsupported | supported / conditional | unsupported / unsupported | unsupported / unsupported |
 | ssh.enabled | supported / conditional | supported / conditional | supported / unsupported | supported / conditional | supported / unsupported | supported / unsupported | unsupported / unsupported | unsupported / unsupported |
 | ssh.versions | supported / conditional | supported / conditional | supported / conditional | supported / unsupported | unsupported / unsupported | unsupported / unsupported | unsupported / unsupported | unsupported / unsupported |
@@ -38,7 +38,7 @@ All 30 default and 3 optional metrics are listed. Audit support describes modele
 | tacacs.authorization | supported / conditional | supported / unsupported | supported / unsupported | supported / conditional | supported / unsupported | unsupported / unsupported | unsupported / unsupported | unsupported / unsupported |
 | tacacs.accounting | supported / conditional | supported / unsupported | supported / unsupported | supported / conditional | unsupported / unsupported | unsupported / unsupported | unsupported / unsupported | unsupported / unsupported |
 | tacacs.keys | supported / unsupported | supported / unsupported | supported / unsupported | supported / unsupported | supported / unsupported | supported / unsupported | unsupported / unsupported | unsupported / unsupported |
-| syslog.destinations | supported / conditional | supported / conditional | supported / conditional | supported / conditional | supported / conditional | supported / conditional | unsupported / unsupported | unsupported / unsupported |
+| syslog.destinations | supported / conditional | supported / conditional | supported / conditional | supported / conditional | supported / conditional | supported / conditional | supported / unsupported | unsupported / unsupported |
 | ntp.associations | supported / conditional | supported / conditional | supported / conditional | supported / conditional | supported / conditional | supported / conditional | supported / unsupported | unsupported / unsupported |
 | tacacs.endpoints | supported / conditional | supported / unsupported | supported / unsupported | supported / unsupported | supported / unsupported | supported / unsupported | unsupported / unsupported | unsupported / unsupported |
 
@@ -319,8 +319,8 @@ Requirements below are capability-level prerequisites. A specific plan may repor
 | ntp.servers | - | remediation_unmodeled | approved_ntp_associations | - |
 | ntp.authentication | alteon_capability_unmodeled | alteon_capability_unmodeled | ntp_key_reference_evidence | - |
 | ntp.source | alteon_capability_unmodeled | alteon_capability_unmodeled | - | - |
-| syslog.minimum_servers | alteon_capability_unmodeled | alteon_capability_unmodeled | approved_syslog_targets | - |
-| syslog.servers | alteon_capability_unmodeled | alteon_capability_unmodeled | approved_syslog_destinations | - |
+| syslog.minimum_servers | - | remediation_unmodeled | approved_syslog_targets | - |
+| syslog.servers | - | remediation_unmodeled | approved_syslog_destinations | - |
 | syslog.source | alteon_capability_unmodeled | alteon_capability_unmodeled | - | - |
 | ssh.enabled | alteon_capability_unmodeled | alteon_capability_unmodeled | existing_key_material, management_endpoint_scope | - |
 | ssh.versions | alteon_capability_unmodeled | alteon_capability_unmodeled | - | - |
@@ -338,7 +338,7 @@ Requirements below are capability-level prerequisites. A specific plan may repor
 | tacacs.authorization | alteon_capability_unmodeled | alteon_capability_unmodeled | approved_authorization_chain | - |
 | tacacs.accounting | alteon_capability_unmodeled | alteon_capability_unmodeled | approved_accounting_chain | - |
 | tacacs.keys | alteon_capability_unmodeled | alteon_capability_unmodeled | approved_tacacs_scheme, approved_tacacs_key_material, authentication_reference_evidence, local_fallback_access_verified | - |
-| syslog.destinations | alteon_capability_unmodeled | alteon_capability_unmodeled | supported_resource_renderer | - |
+| syslog.destinations | - | remediation_unmodeled | supported_resource_renderer | - |
 | ntp.associations | - | remediation_unmodeled | supported_resource_renderer | - |
 | tacacs.endpoints | alteon_capability_unmodeled | alteon_capability_unmodeled | supported_resource_renderer, authentication_reference_evidence | - |
 

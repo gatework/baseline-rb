@@ -241,4 +241,6 @@ NX-OS SNMP 原生启停保留既有用户和 ACL。启用要求 `existing_snmp_a
 
 Cisco IOS/NX-OS NTP 认证修正要求对端兼容性批准、完整静态关联及所有最终关联的既有可信材料；批准的 key 引用更新先于认证启用。见[离线示例](examples/remediation_cisco_ntp_authentication.rb)及[指标说明](docs/baseline-metrics.md)。
 
-Radware 适配器现支持具有产品/版本导出头的 Alteon 31.x/32.x/33.x 原生 NTP 主备槽位审计，包含 `ntp.minimum_servers`、`ntp.servers`、`ntp.associations`；其余指标及命令生成仍未支持。见[示例](examples/radware_ntp.rb)和[配置范围说明](docs/baseline-metrics.md)。
+Radware 适配器现支持具有产品/版本导出头的 Alteon 31.x/32.x/33.x 原生 NTP 主备槽位审计，包含 `ntp.minimum_servers`、`ntp.servers`、`ntp.associations`；Syslog 目标审计见下文；其余领域及命令生成仍未支持。见[示例](examples/radware_ntp.rb)和[配置范围说明](docs/baseline-metrics.md)。
+
+Alteon 另支持 `syslog.minimum_servers`、`syslog.servers`、`syslog.destinations`，分别核查活动目标和已配置槽位。活动判定要求明确日志功能证据；协议继承和版本边界不会用默认值补齐。见[Syslog 示例](examples/radware_syslog.rb)。其余 27 项指标和命令生成仍未支持。

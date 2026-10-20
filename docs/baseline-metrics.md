@@ -384,4 +384,14 @@ NX-OS 使用全局 default/console 登录方法，不套用 IOS 的逐线命名�
 
 解析独立的 `/c/sys/ntp`、`/cfg/sys/ntp` 上下文以及绝对叶子命令。`prisrv`、`secsrv` 分别归约为 primary、secondary 槽位，按最后声明覆盖，保持非秘密 IPv4 地址和来源行。`ntp.servers` 与数量规则仅计算明确 `on` 时的不同有效地址；`off` 返回空的活动服务器集合，保留配置对象。`0.0.0.0` 不作为服务器；缺失或损坏状态、最终地址损坏、未知 NTP 控制项保留 unknown。其他菜单的同名字段及多行引号正文不会污染 NTP 库存。
 
-`ntp.associations` 使用命名槽位身份和地址属性，描述已配置对象，不证明启用或同步。只支持上述三项审计能力；NTP 认证、源接口及其他领域明确 unsupported，所有修正命令仍未开放。产品/版本门限是语法范围，不是固件或实机验收。原生槽位没有伪造 hostname，调用方如有站点或设备适用条件仍需传入真实上下文。见[离线示例](../examples/radware_ntp.rb)与 [Radware NTP 官方配置说明](https://support.radware.com/app/answers/answer_view/a_id/1017579/~/how-to-configure-ntp-service-in-alteon)。
+`ntp.associations` 使用命名槽位身份和地址属性，描述已配置对象，不证明启用或同步。上述三项为 NTP 审计能力；Syslog 支持范围见下节，NTP 认证、源接口及其他未建模领域明确 unsupported，所有修正命令仍未开放。产品/版本门限是语法范围，不是固件或实机验收。原生槽位没有伪造 hostname，调用方如有站点或设备适用条件仍需传入真实上下文。见[离线示例](../examples/radware_ntp.rb)与 [Radware NTP 官方配置说明](https://support.radware.com/app/answers/answer_view/a_id/1017579/~/how-to-configure-ntp-service-in-alteon)。
+
+## Radware Alteon Syslog 槽位与功能状态
+
+在上述产品导出门限内增加 `syslog.minimum_servers`、`syslog.servers`、`syslog.destinations` 审计。命名槽位 `hst1` 至 `hst5` 保留 IPv4/IPv6 地址、severity、原生 facility 0..7 词元、功能模块及显式端口；facility 不擅自映射为标准 facility 编号。重复地址按活动目标去重，物理槽位仍独立。最终坏声明保留 unknown；零地址清除槽位不算服务器。`hst6`、未证实的功能模块和控制项仍需对应版本依据，不能静默忽略后认证整个集合。
+
+活动服务器要求目标选择的功能中存在已确认启用的功能。`log all ena/dis` 设置全功能状态，后续已建模的逐功能开关单独覆盖；关闭一个功能不等于全部关闭。缺少基态时不推导默认启用；未知分组控制、来源不明的审计事件开关等不足以证明投递时，活动集合为 unknown。空地址库存和已配置对象仍按定义比较。`syslog.destinations` 表示槽位配置，不能据此证明功能启用、网络可达或日志收到。
+
+全局 `proto` 仅在已确认分支（32.4.11+、32.6.1+、后续 32.x 和 33.x）解析；每槽位协议只开放有变更依据的 33.0.14+ 分支，不将该能力推定到其他 33.x 分支。显式槽位协议独立，`inherit` 和旧格式由最后全局协议补充；未声明默认时 protocol 保持缺失，请求比较该属性得到 unknown。继承属性的来源包含全局声明行。TLS 归一化为 `secure-tcp`，不声称证书或加密连接验收。
+
+8 份实际备份共 16 个槽位通过独立非秘密字段对照；缺少完整功能启用证据，所以原活动判定仍为 unknown。合成启用状态只用于离线验证，不是组织批准或真实配置变更。当前共六项 Alteon 审计指标；其余 27 项与命令生成仍未支持。见[公开示例](../examples/radware_syslog.rb)、[原生命令说明](https://support.radware.com/app/answers/answer_view/a_id/1010676/~/configuring-alteon-to-send-syslog-alert-in-case-the-configuration-was-changed)、[功能开关语义](https://support.radware.com/app/answers/answer_view/a_id/1024484/~/enable-and-disable-syslog-log-feature-)及 [33.0.14 协议变更](https://portals.radware.com/ReleaseNotes/Alteon_Release_Notes_33_0_15_0/Alteon_Release_Notes/AlteonOS-33_0_15_0-RN.1.23.html)。
