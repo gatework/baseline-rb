@@ -4,6 +4,8 @@ Changes to the public contract are recorded here. Versions follow Semantic Versi
 
 ## Unreleased
 
+- Audit explicit Alteon SNMP access mode and partial per-protocol IPv4 restrictions using the shared native source table. Keep absent or malformed mode, unsupported scopes and ambiguous tables unknown; community and trap settings cannot establish agent versions or complete SNMPv3 permissions.
+
 - Isolate Alteon text-import PEM bodies from command and version parsing; malformed or truncated imports keep the input partial.
 
 - Audit Alteon SSH state, partial management-service state and per-protocol IPv4 management sources. Separate SSH on/off from SCP permissions, retain unobservable Telnet/HTTP runtime state, and compare guaranteed/possible source sets without inventing deny-all or protocol coverage. Unknown scopes, ambiguous duplicate rows and unsupported source syntax remain unknown.

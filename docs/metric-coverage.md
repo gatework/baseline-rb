@@ -8,13 +8,13 @@ All 30 default and 3 optional metrics are listed. Audit support describes modele
 
 | Metric | h3c | huawei | cisco_ios | cisco_nxos | hillstone | palo_alto | radware | centec |
 |---|---|---|---|---|---|---|---|---|
-| snmp.enabled | supported / unsupported | supported / unsupported | supported / unsupported | supported / conditional | supported / unsupported | supported / unsupported | unsupported / unsupported | unsupported / unsupported |
+| snmp.enabled | supported / unsupported | supported / unsupported | supported / unsupported | supported / conditional | supported / unsupported | supported / unsupported | supported / unsupported | unsupported / unsupported |
 | snmp.versions | supported / conditional | supported / unsupported | supported / unsupported | supported / unsupported | supported / unsupported | supported / unsupported | unsupported / unsupported | unsupported / unsupported |
 | snmp.write_enabled | supported / conditional | supported / conditional | supported / unsupported | supported / unsupported | supported / unsupported | supported / unsupported | unsupported / unsupported | unsupported / unsupported |
 | snmp.auth_priv | supported / unsupported | supported / unsupported | supported / unsupported | supported / unsupported | supported / unsupported | supported / unsupported | unsupported / unsupported | unsupported / unsupported |
-| snmp.acl_bound | supported / conditional | supported / unsupported | supported / unsupported | supported / unsupported | supported / unsupported | supported / unsupported | unsupported / unsupported | unsupported / unsupported |
-| snmp.acl_restricted | supported / conditional | supported / unsupported | supported / unsupported | supported / unsupported | supported / unsupported | supported / unsupported | unsupported / unsupported | unsupported / unsupported |
-| snmp.sources | supported / conditional | supported / unsupported | supported / unsupported | supported / unsupported | supported / unsupported | supported / unsupported | unsupported / unsupported | unsupported / unsupported |
+| snmp.acl_bound | supported / conditional | supported / unsupported | supported / unsupported | supported / unsupported | supported / unsupported | supported / unsupported | partial / unsupported | unsupported / unsupported |
+| snmp.acl_restricted | supported / conditional | supported / unsupported | supported / unsupported | supported / unsupported | supported / unsupported | supported / unsupported | partial / unsupported | unsupported / unsupported |
+| snmp.sources | supported / conditional | supported / unsupported | supported / unsupported | supported / unsupported | supported / unsupported | supported / unsupported | partial / unsupported | unsupported / unsupported |
 | ntp.minimum_servers | supported / conditional | supported / conditional | supported / conditional | supported / conditional | supported / conditional | supported / conditional | supported / unsupported | unsupported / unsupported |
 | ntp.servers | supported / conditional | supported / conditional | supported / conditional | supported / conditional | supported / conditional | supported / conditional | supported / unsupported | unsupported / unsupported |
 | ntp.authentication | supported / conditional | supported / conditional | supported / conditional | supported / conditional | supported / conditional | supported / unsupported | unsupported / unsupported | unsupported / unsupported |
@@ -308,13 +308,13 @@ Requirements below are capability-level prerequisites. A specific plan may repor
 
 | Metric | Audit reason | Generation reason | Generation requirements | Setting prerequisites |
 |---|---|---|---|---|
-| snmp.enabled | alteon_capability_unmodeled | alteon_capability_unmodeled | snmp_endpoint_configuration | - |
+| snmp.enabled | - | remediation_unmodeled | snmp_endpoint_configuration | - |
 | snmp.versions | alteon_capability_unmodeled | alteon_capability_unmodeled | approved_snmp_users | - |
 | snmp.write_enabled | alteon_capability_unmodeled | alteon_capability_unmodeled | approved_snmp_principal_permissions | - |
 | snmp.auth_priv | alteon_capability_unmodeled | alteon_capability_unmodeled | approved_snmp_users, replacement_credential_reference | - |
-| snmp.acl_bound | alteon_capability_unmodeled | alteon_capability_unmodeled | approved_acl_identity, shared_reference_evidence | - |
-| snmp.acl_restricted | alteon_capability_unmodeled | alteon_capability_unmodeled | approved_access_targets, shared_reference_evidence | - |
-| snmp.sources | alteon_capability_unmodeled | alteon_capability_unmodeled | approved_acl_identity, approved_access_targets | - |
+| snmp.acl_bound | ipv4_management_protocol_scope | ipv4_management_protocol_scope | approved_acl_identity, shared_reference_evidence | - |
+| snmp.acl_restricted | ipv4_management_protocol_scope | ipv4_management_protocol_scope | approved_access_targets, shared_reference_evidence | - |
+| snmp.sources | ipv4_management_protocol_scope | ipv4_management_protocol_scope | approved_acl_identity, approved_access_targets | - |
 | ntp.minimum_servers | - | remediation_unmodeled | approved_ntp_targets | - |
 | ntp.servers | - | remediation_unmodeled | approved_ntp_associations | - |
 | ntp.authentication | alteon_capability_unmodeled | alteon_capability_unmodeled | ntp_key_reference_evidence | - |

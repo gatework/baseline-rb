@@ -76,9 +76,9 @@ RSpec.describe "Alteon native NTP evidence" do
 
   it "retains every unsupported metric explicitly and advertises only modeled native metrics" do
     capabilities = Baseline::Audit.capabilities(platform: "radware")
-    expect(capabilities.select { |_, value| value[:status] == :supported }.keys).to match_array(%w[ntp.minimum_servers ntp.servers ntp.associations syslog.minimum_servers syslog.servers syslog.destinations tacacs.minimum_servers tacacs.servers tacacs.keys tacacs.endpoints ssh.enabled])
-    expect(capabilities.values.count { |value| value[:status] == :unsupported }).to eq(15)
-    result = audit(checks: { "ssh.versions" => { "expected" => [ "2" ] }, "snmp.enabled" => { "expected" => true } })
+    expect(capabilities.select { |_, value| value[:status] == :supported }.keys).to match_array(%w[ntp.minimum_servers ntp.servers ntp.associations syslog.minimum_servers syslog.servers syslog.destinations tacacs.minimum_servers tacacs.servers tacacs.keys tacacs.endpoints ssh.enabled snmp.enabled])
+    expect(capabilities.values.count { |value| value[:status] == :unsupported }).to eq(11)
+    result = audit(checks: { "ssh.versions" => { "expected" => [ "2" ] }, "snmp.auth_priv" => { "expected" => true } })
     expect(result.findings.map(&:reason)).to eq([ :unsupported_capability, :unsupported_capability ])
     expect(Baseline::Remediation.capabilities(platform: "radware").values.map { |value| value[:status] }).to all(eq(:unsupported))
   end

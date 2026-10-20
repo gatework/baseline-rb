@@ -17,11 +17,13 @@ module Baseline
       include ManagementConfiguration
       SUPPORTED_FACTS = %w[ntp.servers ntp.associations syslog.servers syslog.destinations
         tacacs.servers tacacs.keys_present tacacs.login tacacs.authorization tacacs.accounting tacacs.endpoints
+        snmp.enabled snmp.acl.bound snmp.acl.restricted snmp.acl.sources
         ssh.enabled services management.acl.bound management.acl.restricted management.acl.sources].freeze
       UNSUPPORTED_FACTS = (Baseline::Parser::SUPPORTED_FACTS - SUPPORTED_FACTS).to_h { |fact| [ fact, :alteon_capability_unmodeled ] }.freeze
 
       PARTIAL_FACTS = { "tacacs.login" => :native_priority_semantics_unresolved, "tacacs.authorization" => :terminal_command_scope, "tacacs.accounting" => :terminal_command_scope,
-        "services" => :runtime_service_states_unobservable, "management.acl.bound" => :ipv4_management_protocol_scope,
+        "services" => :runtime_service_states_unobservable, "snmp.acl.bound" => :ipv4_management_protocol_scope,
+        "snmp.acl.restricted" => :ipv4_management_protocol_scope, "snmp.acl.sources" => :ipv4_management_protocol_scope, "management.acl.bound" => :ipv4_management_protocol_scope,
         "management.acl.restricted" => :ipv4_management_protocol_scope, "management.acl.sources" => :ipv4_management_protocol_scope }.freeze
 
       private

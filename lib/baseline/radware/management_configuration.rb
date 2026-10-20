@@ -17,6 +17,7 @@ module Baseline
         extra_scope_lines = entries.filter_map { |entry| entry.line if /\A\/(?:c|cfg)\/vadc(?:\s|\/|\z)/.match?(entry.text) }
         extra_scope = extra_scope_lines.any?
         invalid, global_invalid, scp = false, false, nil
+        snmp_mode, snmp_lines = nil, []
         access_statements(entries) do |scope, entry, text|
           lines << entry.line
           case scope
@@ -24,7 +25,11 @@ module Baseline
             if text && (match = /\Atnet(?:\s+(.*))?\z/.match(text))
               states["telnet"] = native_access_boolean(match[1])
               state_lines["telnet"] = [ entry.line ]
-            elsif text && /\A(?:snmp|idle|tnport)(?:\s|\z)/.match?(text)
+            elsif text && /\Asnmp(?:\s|\z)/.match?(text)
+              value = text.delete_prefix("snmp").strip
+              snmp_mode = %w[d disabled r read-only w read-write].include?(value) ? value : nil
+              snmp_lines = [ entry.line ]
+            elsif text && /\A(?:idle|tnport)(?:\s|\z)/.match?(text)
               next
             else
               global_invalid = true
@@ -104,7 +109,28 @@ module Baseline
             sources[fact] = lines.uniq.sort
           end
         end
+        record_native_snmp_access(facts, sources, issues, rows, mode: snmp_mode, lines: snmp_lines,
+          table_lines: table_lines, scope_complete: complete && !global_invalid && !extra_scope, table_valid: !invalid)
         [ facts, sources, [], issues ]
+      end
+
+      # SNMP 复用同一原生来源表，不把管理 TCP 服务的开关或来源集合借给 UDP 访问。
+      def record_native_snmp_access(facts, sources, issues, rows, mode:, lines:, table_lines:, scope_complete:, table_valid:)
+        facts["snmp.alteon_access"] = { mode: mode, scope_complete: scope_complete }
+        sources["snmp.enabled"] = lines
+        if scope_complete && mode
+          facts["snmp.enabled"] = !%w[d disabled].include?(mode)
+        else
+          issues << { code: :snmp_access_state_unresolved, fact: "snmp.enabled", lines: lines }
+        end
+        unless scope_complete && table_valid
+          issues << { code: :management_source_scope_unresolved, fact: "snmp.acl", lines: table_lines }
+          return
+        end
+        selected = rows.select { |row| row[:protocols].include?("snmp") }
+        allowed = selected.empty? ? [ "0.0.0.0/0" ] : native_network_union(selected.map { |row| row[:source] })
+        facts.merge!("snmp.acl.bound" => selected.any?, "snmp.acl.restricted" => allowed != [ "0.0.0.0/0" ], "snmp.acl.sources" => allowed)
+        %w[snmp.acl.bound snmp.acl.restricted snmp.acl.sources].each { |fact| sources[fact] = table_lines.uniq.sort }
       end
 
       # 绝对菜单和叶子使用原生作用域；用户/物理端口子菜单不借用为全局服务命令。

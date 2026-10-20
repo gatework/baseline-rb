@@ -247,4 +247,6 @@ Alteon 另支持 `syslog.minimum_servers`、`syslog.servers`、`syslog.destinati
 
 Alteon 新增 TACACS 主备目标、材料存在性和对象审计，并提供有范围限制的认证、终端命令授权/计费检查。新版认证优先级映射尚待核验，不能仅凭 on、secbd 或 local 字段判为通过。见[TACACS 示例](examples/radware_tacacs.rb)。NTP/Syslog/TACACS 合计 13 项已有模型（含 3 项有限能力）；管理服务与来源支持见下文，其他未建模领域及配置生成仍未支持。
 
-Alteon 另支持 SSH 开关及有范围限制的服务、逐协议 IPv4 管理来源审计。SSH on/off 不与 SCP ena/dis 混用，Telnet/HTTP 未观测的运行状态不会当成关闭。见[管理来源示例](examples/radware_management.rb)。当前共 18 项建模指标，其中 7 项为有限能力；其余 15 项及所有配置生成仍未支持。
+Alteon 另支持 SSH 开关及有范围限制的服务、逐协议 IPv4 管理来源审计。SSH on/off 不与 SCP ena/dis 混用，Telnet/HTTP 未观测的运行状态不会当成关闭。见[管理来源示例](examples/radware_management.rb)。当前共 22 项建模指标，其中 10 项为有限能力；其余 11 项及所有配置生成仍未支持。
+
+[Alteon SNMP 示例](examples/radware_snmp.rb) 检查显式访问模式及逐协议 IPv4 来源表；社区字符串不作为开关、版本或完整 SNMPv3 权限的依据。

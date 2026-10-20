@@ -416,6 +416,14 @@ Telnet 和 HTTP 可通过不需 apply/save 的运行命令改变，导出未含�
 
 来源表 `/c/sys/access/mgmt/add` 按 IPv4 网络、掩码和协议集合解释。某协议没有条目时默认不受该表限制，其他协议的条目不能替代它；绑定存在也不意味着来源已收紧。对明确启用及可能启用的 SSH/Telnet/HTTPS/HTTP 分别计算来源，再比较必然允许与可能允许的并集。仅当两者相同时输出确定的来源集合；存在未限定的未知运行协议时，不把它静默排除，也不将可能暴露误报为确定偏离。`all` 在现有资料中的 HTTP 选择范围不充分，保留该部分不确定性，不能用于无依据的完整 HTTP 限制证明。
 
-重复相同条目及协议顺序可归一化；同网络但不同选择器的更新/叠加语义未核验时保持 unknown。表超过已确认的 128 行范围、坏掩码、非法协议、未建模撤销、IPv6 来源表或额外 vADC 上下文均阻止来源合规结论。空表不是 deny-all。三项管理来源能力为 IPv4 协议范围 partial，不代表其他入口、数据口/VLAN 控制或实机访问已经验证。当前共 18 项 Alteon 指标有模型，含 7 项有限能力；其余 15 项及所有配置生成仍未支持。
+重复相同条目及协议顺序可归一化；同网络但不同选择器的更新/叠加语义未核验时保持 unknown。表超过已确认的 128 行范围、坏掩码、非法协议、未建模撤销、IPv6 来源表或额外 vADC 上下文均阻止来源合规结论。空表不是 deny-all。三项管理来源能力为 IPv4 协议范围 partial，不代表其他入口、数据口/VLAN 控制或实机访问已经验证。当前共 22 项 Alteon 指标有模型，含 10 项有限能力；其余 11 项及所有配置生成仍未支持。
 
 见[离线示例](../examples/radware_management.rb)、[原生远程服务与运行状态说明](https://support.radware.com/app/answers/answer_view/a_id/16443/~/enabling-remote-access-to-alteon-device)、[逐协议来源表说明](https://support.radware.com/app/answers/answer_view/a_id/1018174/~/how-to-restrict-alteon-management-access-to-specific-networks)及 Radware CLIAG 32.4.2 第 71、81–83 页（每协议缺省放行和 SCP 权限）。
+
+## Radware Alteon SNMP 开关与来源
+
+SNMP 访问模式从 `/c/sys/access/snmp`（或 `/cfg/`、菜单形式）的 `disabled/d`、`read-only/r`、`read-write/w` 提取；后两者表示已配置启用。缺少开关、非法替换、未知全局控制或额外 vADC 作用域保持 unknown，不用社区字符串或陷阱目标推定监听状态。来源表使用同一次原生提取，只选择 `snmp` 或已确认包含 SNMP 的 `all` 条目，不借用 SSH 的来源集合。
+
+`snmp.acl_bound`、`snmp.acl_restricted`、`snmp.sources` 为 IPv4 全局协议来源能力（partial），描述配置的入口限制，不证明凭据可用、流量成功或其他作用域已受限。没有 SNMP 行意味着不限制，两个半网合成全网仍不受限；表歧义、坏掩码、IPv6、容量超界和未建模撤销均保持 unknown。关闭 SNMP 不会制造空来源的合规结论；策略可通过显式启用事实控制适用条件。
+
+`snmp.versions`、`snmp.write_enabled`、`snmp.auth_priv` 仍是未完成项：不从 read-only 字样推定已建模全部 VACM 用户/视图，也不把陷阱的 SNMP 版本当成代理允许版本。所有 Alteon 修正配置仍未开放。见[离线示例](../examples/radware_snmp.rb)、[官方访问模式说明](https://support.radware.com/app/answers/answer_view/a_id/1016891/~/how-to-configure-snmp-v1-%2526-v2-on-alteon)、[逐协议来源表](https://support.radware.com/app/answers/answer_view/a_id/1018174/~/how-to-restrict-alteon-management-access-to-specific-networks)及 [SNMPv3 用户、组、访问表步骤](https://support.radware.com/app/answers/answer_view/a_id/1030361/~/how-to-configure-snmp-v3-on-alteon)。
