@@ -57,10 +57,21 @@ module Baseline
         raise ArgumentError, "Invalid baseline policy"
       end
       @rules = definition["checks"].map { |id, options| Rule.new(id, options) }.freeze
+      @rules_by_id = rules.to_h { |rule| [ rule.id, rule ] }.freeze
       rules.each { |rule| validate_selection!(rule, rule.expected) }
       @sha256 = Digest::SHA256.hexdigest(JSON.generate(definition)).freeze
       freeze
     end
+
+    # 检查按原策略顺序执行。查询其他规则的约束时，区分未声明与禁用。
+    def rule(id, enabled_only: false)
+      rule = @rules_by_id[id]
+      return if enabled_only && !rule&.enabled?
+      rule
+    end
+
+    # 已产生审核结果的规则必须仍然存在于同一策略中。
+    def fetch_rule(id) = @rules_by_id.fetch(id)
 
     # 解析上下文对应的策略值，并保留选择路径。
     def resolve(rule, context)

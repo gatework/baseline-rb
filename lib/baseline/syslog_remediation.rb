@@ -6,14 +6,15 @@ require_relative "palo_alto/syslog_binding_remediation"
 module Baseline
   # 日志对象共享目标集合规划，但保留自身身份和审批规则。
   class SyslogRemediation < TargetRemediation
-    IDS = %w[syslog.minimum_servers syslog.servers syslog.destinations].freeze
+    RULE_IDS = RuleIds.new(minimum: "syslog.minimum_servers", servers: "syslog.servers", objects: "syslog.destinations")
+    IDS = RULE_IDS.to_h.values.freeze
     KIND = "syslog.destination"
 
     # 命名 profile 的原生命令必须保留配置引用，不能只通过最终地址集合证明安全。
     def call(finding, audit)
       @panos = audit.configuration.platform == "palo_alto"
       structured = audit.findings.find { |item| item.id == "syslog.destinations" && item.status != :not_applicable }
-      approved = @policy.rules.find { |rule| rule.id == "syslog.destinations" && rule.enabled? } if structured
+      approved = @policy.rule("syslog.destinations", enabled_only: true) if structured
       @migrations = approved&.remediation&.fetch("binding_migrations", []) || []
       raise Blocked, :unsupported_syslog_binding_migration if !@panos && @migrations.any?
       result = super

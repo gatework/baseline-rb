@@ -5,6 +5,9 @@ require_relative "configuration_operation"
 module Baseline
   # 地址、数量和对象规则共同规划目标集合，领域子类保留各自身份与协议含义。
   class TargetRemediation
+    RuleIds = Data.define(:minimum, :servers, :objects)
+    NTP_RULES = RuleIds.new(minimum: "ntp.minimum_servers", servers: "ntp.servers", objects: "ntp.associations")
+
     Result = Data.define(:operations, :details, :projected) do
       # 投影仅在领域规划器之间传递，不复制进每个检查的公开 details。
       def initialize(operations:, details:, projected: nil)
@@ -41,7 +44,7 @@ module Baseline
 
       @legacy_mode = effective.id != structured_id
       if effective.id == structured_id
-        managed = @policy.rules.find { |rule| rule.id == effective.id }.managed_scopes
+        managed = @policy.fetch_rule(effective.id).managed_scopes
         raise Blocked, :approved_scope_required unless managed
         targets = effective.expected
       else
@@ -84,9 +87,9 @@ module Baseline
     private
 
     # 每个领域保留自己的对象身份及旧地址规则语义。
-    def structured_id = self.class::IDS.last
-    def servers_id = self.class::IDS[1]
-    def minimum_id = self.class::IDS.first
+    def structured_id = self.class::RULE_IDS.objects
+    def servers_id = self.class::RULE_IDS.servers
+    def minimum_id = self.class::RULE_IDS.minimum
     def legacy_identity(address) = { "address" => address }
     def countable_objects(objects) = objects
     def managed_object?(object, managed) = managed.include?(object["scope"])

@@ -34,7 +34,7 @@ module Baseline
       unless evidence.fact_known?("ntp.associations") && evidence.fact_known?("ntp.authentication_consumers_complete") && evidence.fact("ntp.authentication_consumers_complete") == true
         raise Blocked.new(:ntp_authentication_consumers_required, requirements: [ "resolved_ntp_authentication_consumers" ])
       end
-      approval = @policy.rules.find { |rule| rule.id == auth.id }
+      approval = @policy.fetch_rule(auth.id)
       unless approval.remediation["ntp_peer_key_compatibility_verified"] == true
         raise Blocked.new(:ntp_authentication_dependency, requirements: [ "ntp_peer_key_compatibility_verified" ])
       end

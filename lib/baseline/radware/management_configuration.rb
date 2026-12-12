@@ -67,51 +67,56 @@ module Baseline
         rows = rows.uniq { |row| [ row[:source], row[:protocols].sort, row[:maybe_http] ] }
         invalid ||= rows.size > 128 || rows.group_by { |row| row[:source] }.any? { |_, same_network| same_network.size > 1 }
         states.transform_values! { nil } if global_invalid
-        services = states.reject { |_, state| state.nil? }
+        scope_complete = complete && !global_invalid && !extra_scope
+        services = states.compact
         services.select! { |_, state| state == true } if extra_scope
         defaults = %w[ssh https].select { |service| !states[service].nil? && state_lines[service].empty? }
         facts = { "services" => services, "management.alteon_services" => { states: states, scp_apply_save: scp, explicit_ports: ports,
-          documented_defaults_used: defaults, scope_complete: complete && !global_invalid && !extra_scope } }
+          documented_defaults_used: defaults, scope_complete: scope_complete } }
         facts["ssh.enabled"] = states["ssh"] unless states["ssh"].nil? || extra_scope
         issues = []
         issues << { code: :service_state_unknown, fact: "ssh.enabled", lines: lines.uniq } if states["ssh"].nil? || extra_scope
         sources = facts.keys.to_h { |fact| [ fact, (lines + extra_scope_lines).uniq.sort ] }
         sources["ssh.enabled"] = (state_lines["ssh"] + global_lines + extra_scope_lines).uniq.sort
         sources["services"] = (state_lines.values.flatten + global_lines + extra_scope_lines).uniq.sort
-        lines = (state_lines.values.flatten + table_lines + global_lines + extra_scope_lines).uniq.sort
-        if invalid || global_invalid || !complete || extra_scope
-          issues << { code: :management_source_scope_unresolved, fact: "management.acl", lines: lines.uniq }
+        access_lines = (state_lines.values.flatten + table_lines + global_lines + extra_scope_lines).uniq.sort
+        if scope_complete && !invalid
+          record_native_management_access(facts, sources, issues, native_management_endpoints(states, rows), access_lines)
         else
-          endpoints = native_management_endpoints(states, rows)
-          facts["management.alteon_endpoints"] = endpoints
-          known = endpoints.select { |endpoint| endpoint[:enabled] == true }
-          possible = endpoints.reject { |endpoint| endpoint[:enabled] == false }
-          lower = native_network_union(known.flat_map { |endpoint| endpoint[:known_sources] })
-          upper = native_network_union(possible.flat_map { |endpoint| endpoint[:possible_sources] })
-          bound = if known.any? { |endpoint| endpoint[:bound] == false }
-            false
-          elsif known.any? && possible.all? { |endpoint| endpoint[:bound] == true }
-            true
-          end
-          restricted = if lower == [ "0.0.0.0/0" ]
-            false
-          elsif known.any? && upper != [ "0.0.0.0/0" ]
-            true
-          end
-          values = { "management.acl.bound" => bound, "management.acl.restricted" => restricted,
-            "management.acl.sources" => known.any? && lower == upper ? lower : nil }
-          values.each do |fact, value|
-            if value.nil?
-              issues << { code: :management_source_scope_unresolved, fact: fact, lines: lines.uniq }
-            else
-              facts[fact] = value
-            end
-            sources[fact] = lines.uniq.sort
-          end
+          issues << { code: :management_source_scope_unresolved, fact: "management.acl", lines: access_lines }
         end
         record_native_snmp_access(facts, sources, issues, rows, mode: snmp_mode, lines: snmp_lines,
-          table_lines: table_lines, scope_complete: complete && !global_invalid && !extra_scope, table_valid: !invalid)
+          table_lines: table_lines, scope_complete: scope_complete, table_valid: !invalid)
         [ facts, sources, [], issues ]
+      end
+
+      # 服务状态未知时，使用已确认和可能启用的端点分别计算来源上下界。
+      def record_native_management_access(facts, sources, issues, endpoints, lines)
+        facts["management.alteon_endpoints"] = endpoints
+        known = endpoints.select { |endpoint| endpoint[:enabled] == true }
+        possible = endpoints.reject { |endpoint| endpoint[:enabled] == false }
+        lower = native_network_union(known.flat_map { |endpoint| endpoint[:known_sources] })
+        upper = native_network_union(possible.flat_map { |endpoint| endpoint[:possible_sources] })
+        bound = if known.any? { |endpoint| endpoint[:bound] == false }
+          false
+        elsif known.any? && possible.all? { |endpoint| endpoint[:bound] == true }
+          true
+        end
+        restricted = if lower == [ "0.0.0.0/0" ]
+          false
+        elsif known.any? && upper != [ "0.0.0.0/0" ]
+          true
+        end
+        values = { "management.acl.bound" => bound, "management.acl.restricted" => restricted,
+          "management.acl.sources" => known.any? && lower == upper ? lower : nil }
+        values.each do |fact, value|
+          if value.nil?
+            issues << { code: :management_source_scope_unresolved, fact: fact, lines: lines }
+          else
+            facts[fact] = value
+          end
+          sources[fact] = lines
+        end
       end
 
       # SNMP 复用同一原生来源表，不把管理 TCP 服务的开关或来源集合借给 UDP 访问。

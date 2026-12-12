@@ -15,7 +15,7 @@ module Baseline
     def initialize(policy:) = @policy = policy
 
     def call(finding, audit)
-      options = @policy.rules.find { |rule| rule.id == finding.id }.remediation
+      options = @policy.fetch_rule(finding.id).remediation
       require!(options["syntax_profile"] == "nxos", "native_management_method_syntax_profile")
       %w[methods local_fallback_access_verified management_consumers_verified].each do |key|
         require!(options[key] && (!key.end_with?("verified") || options[key] == true), key)
@@ -69,7 +69,7 @@ module Baseline
       related = audit.findings.select { |item| %w[tacacs.login ssh.vty_aaa].include?(item.id) && item.status != :not_applicable && !item.expected.nil? }
       related.each do |item|
         conflict! if item.id == "ssh.vty_aaa" ? item.expected != true : item.expected != (methods.first["kind"] == "tacacs")
-        rule = @policy.rules.find { |candidate| candidate.id == item.id }
+        rule = @policy.fetch_rule(item.id)
         if rule.remediation["syntax_profile"] == "nxos"
           flags = %w[management_consumers_verified local_fallback_access_verified]
           flags += %w[tacacs_peer_compatibility_verified local_fallback_on_error] if methods.first["kind"] == "tacacs"

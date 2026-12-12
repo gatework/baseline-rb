@@ -13,7 +13,7 @@ module Baseline
       evidence = audit.configuration
       require!(evidence.platform == "cisco_nxos" && evidence.complete? && evidence.fact_known?("snmp.enabled"), "complete_native_snmp_service_state")
       if finding.expected == true
-        options = @policy.rules.find { |rule| rule.id == finding.id }.remediation
+        options = @policy.fetch_rule(finding.id).remediation
         require!(options["existing_snmp_access_verified"] == true, "existing_snmp_access_verified")
         require!(evidence.fact_known?("snmp.user_sync_complete") && evidence.fact("snmp.user_sync_complete") == true, "resolved_snmp_user_sync")
         require!(evidence.fact_known?("snmp.activation_inventory_complete") && evidence.fact("snmp.activation_inventory_complete") == true, "resolved_existing_snmp_access")

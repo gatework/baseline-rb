@@ -6,7 +6,8 @@ module Baseline
   module Radware
     # 原生主备槽位的角色必须获批；两个固定槽位不能借用地址型默认 VRF。
     class NtpRemediation < TargetRemediation
-      IDS = %w[ntp.minimum_servers ntp.servers ntp.associations].freeze
+      RULE_IDS = NTP_RULES
+      IDS = RULE_IDS.to_h.values.freeze
       KIND = "ntp.association"
 
       def call(finding, audit)

@@ -10,7 +10,7 @@ module Baseline
     def initialize(policy:) = @policy = policy
 
     def call(finding, audit)
-      options = @policy.rules.find { |rule| rule.id == finding.id }.remediation
+      options = @policy.fetch_rule(finding.id).remediation
       role = AaaChainSchema::IDS.fetch(finding.id)
       row = ManagementAuthentication.new(audit: audit).call(options: options, role: role)
       raise Blocked, :policy_conflict unless (options["methods"].first["kind"] == "tacacs") == finding.expected

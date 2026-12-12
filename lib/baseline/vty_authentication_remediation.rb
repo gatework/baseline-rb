@@ -16,7 +16,7 @@ module Baseline
     def call(audit)
       finding = audit.findings.find { |item| item.id == "ssh.vty_aaa" }
       return unless finding && finding.expected == true && %i[fail unknown].include?(finding.status) && VtyAuthenticationSchema.profile_for(audit.configuration.platform)
-      options = @policy.rules.find { |rule| rule.id == finding.id }.remediation
+      options = @policy.fetch_rule(finding.id).remediation
       return if options.empty?
       transport = audit.findings.find { |item| item.id == "ssh.vty_ssh_only" && item.status != :not_applicable && item.expected == true }
       related = [ transport ].compact.reject { |item| item.status == :pass }

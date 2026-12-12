@@ -6,7 +6,8 @@ require_relative "tacacs_operation_schema"
 module Baseline
   # HWTACACS 端点变化保留方案、密钥及所有域引用，主槽位替换不拆成独立删除。
   class TacacsRemediation < TargetRemediation
-    IDS = %w[tacacs.minimum_servers tacacs.servers tacacs.endpoints].freeze
+    RULE_IDS = RuleIds.new(minimum: "tacacs.minimum_servers", servers: "tacacs.servers", objects: "tacacs.endpoints")
+    IDS = RULE_IDS.to_h.values.freeze
     KIND = "tacacs.endpoint"
 
     def call(_finding, audit)
@@ -15,7 +16,7 @@ module Baseline
       unless approved&.expected
         raise Blocked.new(:unresolved_prerequisites, requirements: [ "approved_tacacs_endpoints" ])
       end
-      rule = @policy.rules.find { |item| item.id == "tacacs.endpoints" }
+      rule = @policy.fetch_rule("tacacs.endpoints")
       raise Blocked, :approved_scope_required unless rule.managed_scopes
       options = rule.remediation
       required = []

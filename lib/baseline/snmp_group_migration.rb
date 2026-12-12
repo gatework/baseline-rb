@@ -14,7 +14,7 @@ module Baseline
 
     def call(finding, audit)
       evidence = audit.configuration
-      rule = @policy.rules.find { |item| item.id == finding.id }
+      rule = @policy.fetch_rule(finding.id)
       approval = rule.remediation
       raise Blocked, :unsupported_setting unless finding.expected == false
       unless evidence.complete? && %w[snmp.communities snmp.users snmp.groups snmp.group_definitions].all? { |fact| evidence.fact_known?(fact) } &&

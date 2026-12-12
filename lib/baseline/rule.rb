@@ -1,13 +1,8 @@
 # frozen_string_literal: true
 
 require_relative "acl"
-require_relative "access_approval"
 require_relative "resource_schema"
-require_relative "syslog_reference_schema"
-require_relative "snmp_group_migration_schema"
-require_relative "aaa_chain_schema"
-require_relative "nxos_aaa_schema"
-require_relative "vty_authentication_schema"
+require_relative "remediation_options"
 
 require "ctx_parser/immutable"
 
@@ -69,82 +64,17 @@ module Baseline
     # 校验规则定义，并冻结比较契约。
     def initialize(id, options)
       @definition = DEFINITIONS.fetch(id) { raise ArgumentError, "Unknown baseline rule" }
-      unless options.is_a?(Hash) && (options.keys - %w[enabled expected severity applies_to managed_scopes remediation]).empty? &&
-          [ true, false ].include?(options.fetch("enabled", true)) &&
-          %w[low medium high critical].include?(options.fetch("severity", "medium"))
-        raise ArgumentError, "Invalid baseline rule options"
-      end
+      validate_options!(options)
       @id = CtxParser::Immutable.copy(id)
       @title, @fact, @operator = definition.title, definition.fact, definition.operator
       @value_type, @allowed_values = definition.value_type, definition.allowed_values
       @expected = CtxParser::Immutable.copy(options["expected"])
       @enabled, @severity = options.fetch("enabled", true), CtxParser::Immutable.copy(options.fetch("severity", "medium"))
       @applies_to = CtxParser::Immutable.copy(options.fetch("applies_to", {}))
-      if options.key?("managed_scopes")
-        raise ArgumentError, "Managed scopes require a resource rule" unless value_type == :resource_set
-        ResourceSchema.validate_scopes!(options["managed_scopes"], kind: ResourceSchema::FACTS.key(id))
-      end
+      validate_managed_scopes!(options.fetch("managed_scopes")) if options.key?("managed_scopes")
       @managed_scopes = CtxParser::Immutable.copy(options["managed_scopes"])
       @remediation = CtxParser::Immutable.copy(options.fetch("remediation", {}))
-      native_aaa_keys = remediation.is_a?(Hash) && [ nil, "nxos" ].include?(remediation["syntax_profile"]) ? NxosAaaSchema::APPROVALS : []
-      remediation_keys = if id == "snmp.enabled"
-        %w[existing_snmp_access_verified]
-      elsif id == "snmp.versions"
-        %w[existing_v3_access_verified]
-      elsif id == "snmp.write_enabled"
-        %w[group_migrations syntax_profile snmp_group_migration_verified snmp_user_group_transition_verified available_group_slots]
-      elsif %w[snmp.acl_bound snmp.acl_restricted snmp.sources].include?(id)
-        %w[access_targets global_acl_supported]
-      elsif %w[management.acl_bound management.acl_restricted management.sources].include?(id)
-        %w[access_targets]
-      elsif id == "ntp.authentication"
-        %w[ntp_peer_key_compatibility_verified ntp_association_recreation_approved syntax_profile]
-      elsif id == "ntp.associations"
-        %w[maximum_targets order ntp_peer_key_compatibility_verified]
-      elsif id == "syslog.destinations"
-        %w[maximum_targets order syslog_tls_peer_compatibility_verified binding_migrations]
-      elsif %w[syslog.minimum_servers syslog.servers syslog.destinations ntp.minimum_servers ntp.servers].include?(id)
-        %w[maximum_targets order]
-      elsif id == "ssh.vty_aaa"
-        (AaaChainSchema::APPROVALS + native_aaa_keys + %w[vty_ranges temporary_vty_protocol_rebind_approved]).uniq
-      elsif AaaChainSchema::IDS.key?(id)
-        (AaaChainSchema::APPROVALS + native_aaa_keys).uniq
-      elsif id == "tacacs.endpoints"
-        %w[maximum_targets order syntax_profile local_fallback_access_verified tacacs_key_compatibility_verified]
-      else []
-      end
-      unless remediation.is_a?(Hash) && (remediation.keys - remediation_keys).empty? &&
-          (!remediation.key?("global_acl_supported") || [ true, false ].include?(remediation["global_acl_supported"])) &&
-          (!remediation.key?("existing_snmp_access_verified") || [ true, false ].include?(remediation["existing_snmp_access_verified"])) &&
-          (!remediation.key?("existing_v3_access_verified") || [ true, false ].include?(remediation["existing_v3_access_verified"])) &&
-          (!remediation.key?("maximum_targets") || remediation["maximum_targets"].is_a?(Integer) && remediation["maximum_targets"].between?(1, 65_535)) &&
-          (!remediation.key?("available_group_slots") || remediation["available_group_slots"].is_a?(Integer) && remediation["available_group_slots"].between?(0, 65_535)) &&
-          (!remediation.key?("order") || %w[add_before_remove remove_before_add].include?(remediation["order"]))
-        raise ArgumentError, "Invalid baseline remediation options"
-      end
-      syntax_profiles = case id
-      when "ntp.authentication" then %w[comware_legacy comware7 vrp_s_series]
-      when "snmp.write_enabled" then SnmpGroupMigrationSchema::PROFILES
-      when "ssh.vty_aaa" then VtyAuthenticationSchema::PROFILES.keys + [ "nxos" ]
-      when *AaaChainSchema::IDS.keys then %w[comware7 nxos]
-      else [ "comware7" ]
-      end
-      unless (!remediation.key?("ntp_peer_key_compatibility_verified") || [ true, false ].include?(remediation["ntp_peer_key_compatibility_verified"])) &&
-          (!remediation.key?("syntax_profile") || syntax_profiles.include?(remediation["syntax_profile"])) &&
-          %w[local_fallback_access_verified temporary_vty_protocol_rebind_approved management_consumers_verified tacacs_peer_compatibility_verified tacacs_key_compatibility_verified syslog_tls_peer_compatibility_verified ntp_association_recreation_approved snmp_group_migration_verified snmp_user_group_transition_verified].all? { |key| !remediation.key?(key) || [ true, false ].include?(remediation[key]) }
-        raise ArgumentError, "Invalid baseline remediation approval"
-      end
-      AccessApproval.validate!(remediation["access_targets"], domain: id.start_with?("snmp.") ? :snmp : :management) if remediation.key?("access_targets")
-      SyslogReferenceSchema.validate_migrations!(remediation["binding_migrations"]) if remediation.key?("binding_migrations")
-      SnmpGroupMigrationSchema.validate_approvals!(remediation["group_migrations"]) if remediation.key?("group_migrations")
-      if remediation["syntax_profile"] == "nxos" && NxosAaaSchema::IDS.key?(id)
-        NxosAaaSchema.validate_approval!(remediation, id: id)
-      elsif AaaChainSchema::IDS.key?(id) || id == "ssh.vty_aaa"
-        AaaChainSchema.validate_approval!(remediation)
-      end
-      if remediation.key?("vty_ranges") && !VtyAuthenticationSchema.ranges?(remediation["vty_ranges"], syntax_profile: remediation["syntax_profile"])
-        raise ArgumentError, "Invalid approved VTY scope"
-      end
+      RemediationOptions.validate!(id, remediation)
       validate_applicability!
       freeze
     end
@@ -192,6 +122,19 @@ module Baseline
     def inspect = "#<#{self.class} id=#{id} enabled=#{enabled?}>"
 
     private
+
+    def validate_options!(options)
+      unless options.is_a?(Hash) && (options.keys - %w[enabled expected severity applies_to managed_scopes remediation]).empty? &&
+          [ true, false ].include?(options.fetch("enabled", true)) &&
+          %w[low medium high critical].include?(options.fetch("severity", "medium"))
+        raise ArgumentError, "Invalid baseline rule options"
+      end
+    end
+
+    def validate_managed_scopes!(scopes)
+      raise ArgumentError, "Managed scopes require a resource rule" unless value_type == :resource_set
+      ResourceSchema.validate_scopes!(scopes, kind: ResourceSchema::FACTS.key(id))
+    end
 
     # 拒绝拼错的事实名和空条件，避免将应失败的检查静默排除为不适用。
     def validate_applicability!

@@ -25,6 +25,11 @@ module Baseline
     EXIT_VIEW = "exit"
     PREREQUISITES = {}.freeze
     RESOURCE_KINDS = [].freeze
+    RESOURCE_BY_RULE = ResourceSchema::FACTS.invert.merge(
+      "syslog.servers" => "syslog.destination", "syslog.minimum_servers" => "syslog.destination",
+      "ntp.servers" => "ntp.association", "ntp.minimum_servers" => "ntp.association"
+    ).freeze
+    private_constant :RESOURCE_BY_RULE
     VTY_PROTOCOL_COMMAND = nil
     VTY_AUTHENTICATION_PROFILE = nil
     SSH_DISABLE_COMMAND = nil
@@ -46,21 +51,24 @@ module Baseline
 
     # 查询当前呈现器确实可生成的设置类型。
     def supports?(id)
-      AaaChainSchema::IDS.key?(id) && self.class::TACACS_STYLE == :h3c ||
-        id == "ssh.vty_aaa" && !self.class::VTY_AUTHENTICATION_PROFILE.nil? ||
-        id == "ntp.authentication" && self.class::NTP_AUTHENTICATION_COMMANDS.any? ||
-        id == "snmp.write_enabled" && self.class::SNMP_PERMISSION_PROFILES.any? ||
-        source_requires_associations?(id) || self.class::SOURCE_COMMANDS.key?(id) || id == "services.disabled" && self.class::DISABLE_COMMANDS.any? ||
-        id == "ssh.vty_ssh_only" && !self.class::VTY_PROTOCOL_COMMAND.nil? ||
-        id == "ssh.enabled" && !self.class::SSH_DISABLE_COMMAND.nil? ||
-        %w[snmp.acl_bound snmp.acl_restricted snmp.sources].include?(id) && !self.class::SNMP_GLOBAL_ACL.nil? ||
-        id == "snmp.versions" && !self.class::SNMP_VERSION_REMOVAL.nil? ||
-        %w[management.acl_bound management.acl_restricted management.sources].include?(id) && !self.class::ACCESS_STYLE.nil? ||
-        id == "ssh.versions" && !self.class::SSH_VERSION_TWO.nil? ||
-        %w[tacacs.minimum_servers tacacs.servers tacacs.endpoints].include?(id) && !self.class::TACACS_STYLE.nil? ||
-        self.class::RESOURCE_KINDS.include?(ResourceSchema::FACTS.key(id) ||
-          { "syslog.servers" => "syslog.destination", "syslog.minimum_servers" => "syslog.destination",
-            "ntp.servers" => "ntp.association", "ntp.minimum_servers" => "ntp.association" }[id])
+      return true if source_requires_associations?(id) || self.class::SOURCE_COMMANDS.key?(id)
+      return true if self.class::RESOURCE_KINDS.include?(RESOURCE_BY_RULE[id])
+
+      case id
+      when *AaaChainSchema::IDS.keys then self.class::TACACS_STYLE == :h3c
+      when "ssh.vty_aaa" then !self.class::VTY_AUTHENTICATION_PROFILE.nil?
+      when "ntp.authentication" then self.class::NTP_AUTHENTICATION_COMMANDS.any?
+      when "snmp.write_enabled" then self.class::SNMP_PERMISSION_PROFILES.any?
+      when "services.disabled" then self.class::DISABLE_COMMANDS.any?
+      when "ssh.vty_ssh_only" then !self.class::VTY_PROTOCOL_COMMAND.nil?
+      when "ssh.enabled" then !self.class::SSH_DISABLE_COMMAND.nil?
+      when "snmp.acl_bound", "snmp.acl_restricted", "snmp.sources" then !self.class::SNMP_GLOBAL_ACL.nil?
+      when "snmp.versions" then !self.class::SNMP_VERSION_REMOVAL.nil?
+      when "management.acl_bound", "management.acl_restricted", "management.sources" then !self.class::ACCESS_STYLE.nil?
+      when "ssh.versions" then !self.class::SSH_VERSION_TWO.nil?
+      when "tacacs.minimum_servers", "tacacs.servers", "tacacs.endpoints" then !self.class::TACACS_STYLE.nil?
+      else false
+      end
     end
 
     # 将完整操作转换为命令；任何一个子命令不受支持则整体拒绝该操作。
