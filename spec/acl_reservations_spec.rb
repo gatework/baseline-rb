@@ -3,6 +3,13 @@
 require_relative "spec_helper"
 
 RSpec.describe Baseline::AclReservations do
+  it "normalizes numeric identifiers separately from alphanumeric names" do
+    expect(described_class.canonical_identifier("000")).to eq("0")
+    expect(described_class.canonical_identifier("002001")).to eq("2001")
+    expect(described_class.canonical_identifier("00Ops")).to eq("00ops")
+    expect(described_class.canonical_identifier("0" * 5000 + "2001")).to eq("2001")
+  end
+
   it "matches zero-padded numbers and case variants without matching larger tokens or paths" do
     source = "feature 0002002\nowner acl_new\nother ACL_NEWER 12002 path/2003\n"
     result = described_class.from(configuration: source, identifiers: %w[2002 2003 ACL_NEW ACL_NO])

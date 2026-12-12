@@ -13,7 +13,7 @@ module Baseline
     def initialize(policy:) = @policy = policy
 
     def call(finding, audit)
-      evidence = audit.configuration
+      evidence = audit.evidence
       rule = @policy.fetch_rule(finding.id)
       approval = rule.remediation
       raise Blocked, :unsupported_setting unless finding.expected == false

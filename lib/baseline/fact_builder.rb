@@ -282,7 +282,7 @@ module Baseline
         sources = Acl.cidrs_from_ranges(endpoints.flat_map { |entry| entry[:sources] }.map { |network| Acl.ipv4_range(network) })
         record_fact("management.acl.sources", sources)
         record_fact("management.acl.restricted", !sources.include?("0.0.0.0/0"))
-        lines = endpoints.flat_map { |entry| entry[:acl_chain] }.uniq.flat_map { |name| @acls.fetch(name).rules.map { |rule| rule[:line] } }.compact.uniq
+        lines = acl_source_lines(endpoints.flat_map { |entry| entry[:acl_chain] })
         %w[management.acl.sources management.acl.restricted].each { |fact| @sources[fact] = lines }
 
       end
@@ -309,7 +309,7 @@ module Baseline
       record_fact("snmp.users", @snmp_users)
       if @snmp_users.any?
         record_fact("snmp.v3_auth_priv", @snmp_users.all? { |entry| entry[:auth] && entry[:priv] },
-          lines: @snmp_users.map { |entry| entry[:line] }.compact)
+          lines: @snmp_users.filter_map { |entry| entry[:line] })
       end
       bindings = (@communities + @snmp_users).map { |entry| { name: entry[:acl], ports: @snmp_port ? [ @snmp_port ] : nil } }
       unless @direct_acls["snmp.acl"]
@@ -331,7 +331,7 @@ module Baseline
       end
       if endpoints.any? && endpoints.all? { |entry| entry[:complete] }
         sources = Acl.cidrs_from_ranges(endpoints.flat_map { |entry| entry[:sources] }.map { |network| Acl.ipv4_range(network) })
-        lines = endpoints.flat_map { |entry| entry[:acl_chain] }.uniq.flat_map { |name| @acls.fetch(name).rules.map { |rule| rule[:line] } }.compact.uniq
+        lines = acl_source_lines(endpoints.flat_map { |entry| entry[:acl_chain] })
         record_fact("snmp.acl.sources", sources, lines: lines)
         record_fact("snmp.acl.restricted", !sources.include?("0.0.0.0/0"), lines: lines)
       elsif endpoints.any?
@@ -358,6 +358,10 @@ module Baseline
       ports unless ports.include?(nil)
     end
 
+    def acl_source_lines(names)
+      names.uniq.flat_map { |name| @acls.fetch(name).rules.filter_map { |rule| rule[:line] } }.uniq
+    end
+
     # 解析已绑定 ACL 的来源范围，并保留不支持的证据。
     def record_acl_sources(bindings, protocol:, fact:)
       names = bindings.map { |binding| binding[:name] }
@@ -382,7 +386,7 @@ module Baseline
       sources = Acl.cidrs_from_ranges(resolved.flatten.uniq.map { |cidr| Acl.ipv4_range(cidr) })
       record_fact("#{fact}.sources", sources)
       record_fact("#{fact}.restricted", !sources.include?("0.0.0.0/0"))
-      lines = names.uniq.flat_map { |name| @acls.fetch(name).rules.map { |rule| rule[:line] } }.compact.uniq
+      lines = acl_source_lines(names)
       %w[sources restricted].each { |field| @sources["#{fact}.#{field}"] = lines }
     end
   end

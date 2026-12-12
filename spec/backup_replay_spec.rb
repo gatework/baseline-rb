@@ -14,7 +14,8 @@ RSpec.describe BackupVerification do
         { status: "backed_up", path: "/archived/#{name}", vendor: vendor, sha256: Digest::SHA256.hexdigest(source), bytes: source.bytesize }
       end
       File.write(File.join(root, "backups.json"), JSON.generate(devices: devices))
-      described_class.new(root, policy).call
+      verifier = described_class.new(root, policy)
+      block_given? ? yield(verifier) : verifier.call
     end
   end
 
@@ -26,6 +27,18 @@ RSpec.describe BackupVerification do
     expect(report[:benchmark][:vendors]["h3c"]).to include(count: 6, seconds: be_positive)
     expect(report[:validation].values).to all(eq(0))
     expect(JSON.generate(report)).not_to match(/private|archived|SYNTHETIC-CANDIDATE/i)
+  end
+
+  it "keeps repeated runs independent, including the previously returned summary" do
+    replay([ "h3c" ]) do |verifier|
+      first = verifier.call
+      second = verifier.call
+      expect(first[:vendors]).not_to equal(second[:vendors])
+      [ first, second ].each do |report|
+        expect(report[:vendors]["h3c"][:parse_status]).to eq(complete: 1)
+        expect(report[:benchmark][:vendors]["h3c"][:count]).to eq(3)
+      end
+    end
   end
 
   it "reports a candidate match only as a count when the approval repeats a sensitive value" do

@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require_relative "configuration_operation"
+require_relative "acl_reservations"
 require_relative "target_remediation"
 require_relative "operation_result"
 
@@ -22,7 +23,7 @@ module Baseline
       block!(:approved_access_limits_required) unless limit&.expected.is_a?(Array)
       block!(:access_policy_unresolved) if applicable.any? { |item| item.expected.nil? }
       block!(:policy_conflict) if applicable.any? { |item| item.id != "management.sources" && item.expected != true }
-      evidence = audit.configuration
+      evidence = audit.evidence
       endpoints = evidence.fact("management.access_endpoints")
       unless evidence.fact_known?("management.access_endpoints") && endpoints.is_a?(Array) && endpoints.any? && endpoints.all? { |entry| entry[:complete] }
         block!(:access_endpoint_unresolved)
@@ -32,7 +33,7 @@ module Baseline
       targets = approved_targets(applicable)
       block!(:access_endpoint_unresolved) unless (targets.keys - grouped.keys).empty?
       block!(:acl_reference_evidence_required) unless @reserved_identifiers.is_a?(Array) && evidence.fact_known?("acl.identifiers")
-      occupied = (@reserved_identifiers + evidence.fact("acl.identifiers")).map { |value| /\A[0-9]+\z/.match?(value) ? value.sub(/\A0+(?=[0-9])/, "") : value }
+      occupied = (@reserved_identifiers + evidence.fact("acl.identifiers")).map { |name| AclReservations.canonical_identifier(name) }
       operations, details = [], []
       grouped.each do |name, entries|
         target = targets[name]
@@ -45,7 +46,7 @@ module Baseline
         block!(:access_intersection_empty) if desired.empty? && (!target&.key?("sources") || !target["sources"].empty?)
         block!(:approved_acl_identity_required) unless target
         acl = target.fetch("acl")
-        block!(:acl_identity_in_use) if occupied.any? { |value| value.casecmp?(acl) }
+        block!(:acl_identity_in_use) if occupied.include?(AclReservations.canonical_identifier(acl))
         before_binding, after_binding = binding_attributes(evidence, name, acl, target)
         risk = applicable.any? { |item| item.severity == "critical" } ? "critical" : "high"
         operations << ConfigurationOperation.new(kind: "access.acl", identity: { "name" => acl }, before: nil,

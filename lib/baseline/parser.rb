@@ -193,7 +193,7 @@ module Baseline
 
     # 按配置顺序选取最后一条匹配声明。
     def last_configured_value(pattern, entries = roots)
-      entry = entries.reverse.find { |candidate| !candidate.text[pattern, 1].nil? }
+      entry = entries.reverse_each.find { |candidate| !candidate.text[pattern, 1].nil? }
       return unless entry
 
       analyze(entry) { entry.text[pattern, 1] }
@@ -201,7 +201,7 @@ module Baseline
 
     # 先选取最后一条同族声明，再校验语法，避免回落到已被撤销或损坏的旧值。
     def effective_configured_value(pattern, entries: roots, family:, fact:, reset: nil)
-      entry = entries.reverse.find { |candidate| family.match?(candidate.text) }
+      entry = entries.reverse_each.find { |candidate| family.match?(candidate.text) }
       return unless entry
       return analyze(entry) { nil } if reset&.match?(entry.text)
       match = pattern.match(entry.text)
@@ -213,7 +213,7 @@ module Baseline
 
     # 保存最后生效的标量声明及对应来源，不将被覆盖的声明作为当前证据。
     def record_configured_value(path, pattern, entries = roots)
-      entry = entries.reverse.find { |candidate| !candidate.text[pattern, 1].nil? }
+      entry = entries.reverse_each.find { |candidate| !candidate.text[pattern, 1].nil? }
       return unless entry
 
       record_fact(path, analyze(entry) { entry.text[pattern, 1] }, [ entry ])

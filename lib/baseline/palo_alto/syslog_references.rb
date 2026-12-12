@@ -142,7 +142,7 @@ module Baseline
 
       # 转发匹配项只采用最终日志类型；缺失或损坏不能退回先前有效声明。
       def final_syslog_log_type(entries, index)
-        row = entries.reverse.find { |entry| entry[:tokens][index] == "log-type" }
+        row = entries.reverse_each.find { |entry| entry[:tokens][index] == "log-type" }
         row && row[:tokens].size == index + 2 ? row[:tokens].last : nil
       end
 
@@ -160,7 +160,7 @@ module Baseline
           { context: context, vsys: vsys, rulebase: path[1], rule: path[3], field: path[4], values: path.drop(5), entry: row[:entry] }
         end.group_by { |row| row.values_at(:context, :vsys, :rulebase, :rule) }
         consumers.each do |(context, vsys, rulebase, rule), entries|
-          selected = entries.reverse.find { |row| row[:field] == "log-setting" }
+          selected = entries.reverse_each.find { |row| row[:field] == "log-setting" }
           next unless selected
           unless selected[:values].one? && ResourceSchema.name?(selected[:values].first) && forwarding.key?(selected[:values].first)
             unresolved_syslog_reference(selected[:entry])

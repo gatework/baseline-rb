@@ -18,6 +18,24 @@ PAN-OS Syslog 资源将服务器定义与设备日志、转发匹配项及规则
 
 共享 Syslog 服务器呈现按 profile/server 完整身份生成叶子 set 和精确 server delete，保留 profile 格式、规则和 zone。未挂接的转发声明同样保护最后一个服务器；悬空 profile 的首次激活须明确批准现有绑定。规划器分别核验全局批准容量、四服务器/profile 原生容量及 SSL 对端前提，再把已核验操作标识传给呈现器；中间候选树也不得越界。独立状态模型验证未修改原文、引用保留和再次零变更，不把候选配置命令当成实际提交或日志可达性证明。
 
+## 接口与兼容约定
+
+`Audit#call(configuration:)` 和 `Remediation#call(configuration:)` 接受原始配置文本。报告上的 `evidence` 和 `configuration` 返回同一个只读 `Evidence` 对象。直接调用 `Evaluator#call` 时，仍用 `configuration:` 传入该对象。完整报告和摘要继续使用 JSON 键 `configuration`。对于不完整输入，报告只列已经观察到的偏差，不能据此断定清单中缺少对象或绑定。
+
+`Policy#rules` 保留声明顺序。`rule(id)` 查询已声明的规则，未声明时返回 `nil`。`rule(id, enabled_only: true)` 还会排除禁用项。必须存在的规则使用 `fetch_rule(id)`，缺失时抛出 `KeyError`。选择器命中的 `false` 和显式 `null` 均有意义，后者表示缺少批准值。二者都不会命中默认分支。规则索引不参与策略指纹计算。
+
+资源的 `managed_scopes` 和对象的 `scope` 按类型检查。NTP 接受 `vrf`、`vrf_mode`，Syslog 还接受 `profile`、`source`，TACACS 接受 `vrf`、`profile`、`group`。其中 `vrf_mode` 只允许在显式命名为 `default` 的路由域中使用 `named`。升级时先用 `Policy.load` 逐份校验现有策略，按资源类型纠正误用字段，保留已批准的管理边界。VTY 范围使用闭区间，范围端点相交也属于重叠。
+
+`RemediationPlanner` 先处理共享操作，再按审计顺序输出检查结果。同一操作可由多个检查的 `operation_ids` 引用。每个领域完成整组命令校验后才将操作和步骤加入方案。厂商呈现器的公开入口是 `render`，原先直接调用 `render_access` 的代码应改用统一入口。Hillstone NTP 处理器现为独立类，旧的内部混入用法应迁移到 `Baseline::NtpRemediation` 或上层 `Baseline::Remediation`。厂商参数错误用 `InvalidCommandParameter < ArgumentError` 表达，未建模的命令使用 `CommandRenderer::UnsupportedOperation`。其他编程错误应向调用方传播。
+
+`review.rollback.rollback_target` 描述恢复目标。`inverse_available` 仅在有变更且每项都能表达逆操作时为真。`execution_status` 在离线方案中为 `not_executed`。兼容字段 `restores_previous_state` 只表示存在恢复旧状态的意图。使用恢复方案前仍需获取新的完整快照、重新验证依赖并单独审批。
+
+## 离线备份回放
+
+在源码目录中运行 `bundle exec ruby -Ilib script/verify_backups.rb DIRECTORY [POLICY]`。省略策略文件时使用默认策略。目录内需有一份 JSON 清单，根字段 `devices` 为数组。成功条目的 `status` 为 `backed_up`，并提供 `vendor`、`path`、`bytes`、`sha256`。脚本只取路径的文件名，在该目录核对普通文件、字节数及 SHA-256，拒绝符号链接和重复样本。清单与单份配置各自上限为 16 MiB。`failed` 条目单独计数。
+
+脚本分别以完整和部分输入进行离线规划，预热后再计时三次并核对结果是否一致。输出只包含汇总数据。疑似秘密命中数是启发式检查，零命中无法证明全部厂商语法都已脱敏。退出码 `0` 表示回放校验通过，设备仍可能有违规、未知项或不支持的平台。`1` 表示运行错误或回放校验失败，`2` 表示输入或策略无效。
+
 # 历史 Motor 宿主设计
 
 对**已经取得的运行配置文本**进行结构化解析和基线判定。参考 Netstack 的事实、策略、规则和报告划分，在 Motor 中复用 `CtxParser` 的配置树、解析上下文、来源捕获和结果接口。模块不创建设备连接、不执行命令、不触发备份任务，也不生成修复配置。

@@ -7,6 +7,8 @@ require_relative "invalid_command_parameter"
 module Baseline
   # 来源 ACL 的创建先于端点重绑，厂商语法和 VRF 修饰符不能互相替换。
   module AccessCommands
+    private
+
     # 只生成新 ACL 及已有 VTY 的重绑，不输出删除现有 ACL 的命令。
     def render_access(operation)
       style = self.class::ACCESS_STYLE
@@ -20,8 +22,6 @@ module Baseline
       view, commands = operation.kind == "access.acl" ? access_acl_definition(operation, style) : access_binding_definition(operation, style)
       commands.map { |command| CommandStep.new(view: view, command: command, phase: operation.phase, operation_id: operation.id) }
     end
-
-    private
 
     # 以显式拒绝结尾，避免绑定上下文中的未匹配缺省行为扩大许可。
     def access_acl_definition(operation, style)

@@ -44,6 +44,31 @@ RSpec.describe "Policy and remediation contracts" do
     expect(planner.call(before).to_h).to eq(plan.to_h)
   end
 
+  it "adds an evidence reader without changing the report or summary field" do
+    policy = Baseline::Policy.new("version" => 1, "checks" => { "ssh.enabled" => { "expected" => true } })
+    report = Baseline::Audit.new(policy: policy).call(configuration: "sysname TEST\nssh server enable\n", platform: :h3c, complete: true)
+    expect(report.evidence).to be_a(Baseline::Evidence)
+    expect(report.evidence).to equal(report.configuration)
+    expect(report.to_h.fetch(:configuration)).to eq(report.evidence.to_h)
+    [ report.to_h, report.summary ].each do |payload|
+      expect(payload).to have_key(:configuration)
+      expect(payload).not_to have_key(:evidence)
+    end
+  end
+
+  it "preserves an explicit unsupported ACL alongside the predicate" do
+    acl = Baseline::Acl.new(name: "ACL", rules: [], line: 1, supported: false)
+    expect(acl).not_to be_supported
+    expect(acl.supported).to be(false)
+    expect(acl.to_h.fetch(:supported)).to be(false)
+  end
+
+  it "uses the public renderer for every operation, including access changes" do
+    renderer = Baseline::H3c::CommandRenderer.new
+    expect(renderer).to respond_to(:render)
+    expect(renderer).not_to respond_to(:render_access)
+  end
+
   it "retains false selector values and an explicit nil without falling back to the default" do
     options = { "expected" => { "by_host" => { "off" => false, "unset" => nil }, "default" => true } }
     policy = Baseline::Policy.new("version" => 1, "checks" => { "ssh.enabled" => options })

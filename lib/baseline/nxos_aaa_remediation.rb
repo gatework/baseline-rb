@@ -20,7 +20,7 @@ module Baseline
       %w[methods local_fallback_access_verified management_consumers_verified].each do |key|
         require!(options[key] && (!key.end_with?("verified") || options[key] == true), key)
       end
-      evidence = audit.configuration
+      evidence = audit.evidence
       require!(evidence.complete? && evidence.platform == "cisco_nxos", "complete_native_configuration")
       graph = evidence.fact("aaa.nxos")
       require!(evidence.fact_known?("aaa.nxos") && graph["scope_complete"], "resolved_native_management_method_scope")

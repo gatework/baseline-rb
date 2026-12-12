@@ -38,7 +38,7 @@ module Baseline
         identities = keys.keys | references | trusts.select { |trust| trust[:first] == trust[:last] }.map { |trust| trust[:first] }
         slots = identities.map do |key_id|
           key = keys[key_id] || { present: @fact_builder.complete? && unresolved.empty? ? false : nil, complete: @fact_builder.complete? && unresolved.empty? }
-          trust = trusts.reverse.find { |item| key_id.between?(item[:first], item[:last]) }
+          trust = trusts.reverse_each.find { |item| key_id.between?(item[:first], item[:last]) }
           if key[:present] == true
             record_credential("ntp-key:#{key_id}", "ntp", key[:format], key[:secret], key[:entry], purpose: "authentication")
           elsif key[:present].nil? && key[:entry]

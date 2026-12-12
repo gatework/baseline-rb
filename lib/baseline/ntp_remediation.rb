@@ -8,7 +8,7 @@ module Baseline
   # 普通目标规划和认证切换共用同一平台选择，避免通过混入改变其他厂商的祖先链。
   class NtpRemediation < NtpTargets
     def call(finding, audit, authentication_transition: nil)
-      case audit.configuration.platform
+      case audit.evidence.platform
       when "hillstone"
         Hillstone::NtpRemediation.new(policy: @policy).call(finding, audit, authentication_transition: authentication_transition)
       when "radware"

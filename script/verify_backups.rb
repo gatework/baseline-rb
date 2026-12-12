@@ -16,12 +16,12 @@ class BackupVerification
     @root = root
     @planner = Baseline::Remediation.new(policy: policy)
     @checks = policy.rules.count(&:enabled?)
-    @vendors = {}
-    @timings = {}
-    @validation = { errors: 0, failed_parses: 0, partial_passes: 0, partial_operations: 0, candidate_secret_matches: 0 }
   end
 
   def call
+    @vendors = {}
+    @timings = {}
+    @validation = { errors: 0, failed_parses: 0, partial_passes: 0, partial_operations: 0, candidate_secret_matches: 0 }
     devices = manifest_devices
     failed = devices.count { |device| device["status"] == "failed" }
     seen = {}
@@ -86,13 +86,13 @@ class BackupVerification
     plan = @planner.call(platform: platform, configuration: text, complete: true)
     partial = @planner.call(platform: platform, configuration: text, complete: false)
     vendor = @vendors[platform] ||= { parse_status: Hash.new(0), metrics: {}, operations: 0 }
-    vendor[:parse_status][plan.audit.configuration.status] += 1
+    vendor[:parse_status][plan.audit.evidence.status] += 1
     vendor[:operations] += plan.operations.size
     plan.audit.findings.each do |finding|
       counts = vendor[:metrics][finding.id] ||= Hash.new(0)
       counts[finding.status] += 1
     end
-    @validation[:failed_parses] += 1 if plan.audit.configuration.status == :failed
+    @validation[:failed_parses] += 1 if plan.audit.evidence.status == :failed
     @validation[:partial_passes] += partial.audit.findings.count { |finding| finding.status == :pass }
     @validation[:partial_operations] += partial.operations.size
     @validation[:candidate_secret_matches] += secret_matches(text, plan, partial)

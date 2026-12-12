@@ -192,7 +192,7 @@ module Baseline
       def parse_syslog
         entries = statements_with_prefix("shared", "log-settings", "syslog").select { |row| row[:tokens][4] == "server" }
         servers = entries.group_by { |row| [ row[:tokens][3], row[:tokens][5] ] }.values.filter_map do |definitions|
-          address = definitions.reverse.find { |row| row[:tokens][6] == "server" }
+          address = definitions.reverse_each.find { |row| row[:tokens][6] == "server" }
           value = address && configured_server_address(address[:tokens].take(7))
           record_unknown_fact("syslog.servers", definitions.map { |row| row[:entry] }, code: :syslog_server_unresolved) unless value
           record_syslog_resource(definitions, value) if value
@@ -259,7 +259,7 @@ module Baseline
           next unless name
           user = { name: name, auth: false, priv: false, write: false, line: entries.first[:entry].line }
           { "authpwd" => :auth, "privpwd" => :priv }.each do |field, key|
-            row = entries.reverse.find { |entry| entry[:tokens][users_prefix.size + 1] == field }
+            row = entries.reverse_each.find { |entry| entry[:tokens][users_prefix.size + 1] == field }
             next unless row
             unless row[:tokens].size == users_prefix.size + 3 && !row[:tokens].last.empty?
               @fact_builder.mark_incomplete!(code: :invalid_set_statement, lines: [ row[:entry].line ])
@@ -283,7 +283,7 @@ module Baseline
         schemes = server_rows.group_by { |row| row[:tokens][3] }.to_h do |name, entries|
           servers = entries.select { |row| row[:tokens][4] == "server" }.group_by { |row| row[:tokens][5] }
           addresses = servers.values.filter_map do |server|
-            address = server.reverse.find { |row| row[:tokens][6] == "address" }
+            address = server.reverse_each.find { |row| row[:tokens][6] == "address" }
             value = address && configured_server_address(address[:tokens].take(7))
             record_unknown_fact("tacacs.servers", server.map { |row| row[:entry] }, code: :tacacs_server_unresolved) unless value
             record_tacacs_endpoint(name, server, value) if value
@@ -291,7 +291,7 @@ module Baseline
           end
           record_unknown_fact("tacacs.servers", entries.map { |row| row[:entry] }, code: :tacacs_server_unresolved) if servers.empty?
           keys = servers.values.map do |server|
-            secret = server.reverse.find { |row| row[:tokens][6] == "secret" }
+            secret = server.reverse_each.find { |row| row[:tokens][6] == "secret" }
             value = secret && configured_scalar(secret[:tokens].take(7))
             record_credential("tacacs:#{name}", "tacacs", credential_storage_format(value), value, secret[:entry]) if value
             !value.to_s.empty?
@@ -365,7 +365,7 @@ module Baseline
       # 仅存储凭据元数据，导出的加密值不进入报告。
       def parse_local_accounts
         statements_with_prefix("mgt-config", "users").group_by { |row| row[:tokens][2] }.each do |name, entries|
-          row = entries.reverse.find { |entry| entry[:tokens][3] == "phash" }
+          row = entries.reverse_each.find { |entry| entry[:tokens][3] == "phash" }
           unless row
             external_profile = configured_scalar([ "mgt-config", "users", name, "authentication-profile" ])
             record_credential(name, "local_user", "unknown", nil, entries.first[:entry]) unless external_profile && !external_profile.empty?

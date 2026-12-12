@@ -11,6 +11,8 @@ module Baseline
 
     attr_reader :name, :rules, :line, :supported
 
+    def supported? = supported
+
     # 冻结有序 ACL 规则及其来源、支持状态。
     def initialize(name:, rules:, line:, supported: true)
       @name, @rules, @line, @supported = CtxParser::Immutable.copy(name), CtxParser::Immutable.copy(rules), line, supported
@@ -19,7 +21,7 @@ module Baseline
 
     # 按 ACL 顺序匹配语义计算允许访问的来源范围。
     def permitted_source_networks(protocol:, port: nil)
-      return unless supported && rules.any?
+      return unless supported? && rules.any?
       selected = rules.sort_by { |rule| rule.fetch(:sequence) }.select do |rule|
         next unless [ "ip", protocol ].include?(rule.fetch(:protocol))
         if rule[:destination_port]

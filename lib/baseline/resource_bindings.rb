@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require_relative "resource_name"
+
 module Baseline
   # 绑定身份使用领域字段，不接受任意 CLI 路径、命令或秘密参数。
   module ResourceBindings
@@ -31,19 +33,19 @@ module Baseline
           predicates.all? { |field| !binding.key?(field) || [ true, false ].include?(binding[field]) }
         next false unless shape
         if kind == "tacacs.endpoint"
-          binding["kind"] == "aaa.domain" && ResourceSchema.token?(binding["domain"]) &&
+          binding["kind"] == "aaa.domain" && ResourceName.token?(binding["domain"]) &&
             %w[authentication authorization accounting].include?(binding["role"]) && %w[primary fallback].include?(binding["position"])
         elsif binding["kind"] == "syslog.device"
-          SYSLOG_DEVICE_TYPES.include?(binding["log_type"]) && ResourceSchema.name?(binding["match"]) &&
+          SYSLOG_DEVICE_TYPES.include?(binding["log_type"]) && ResourceName.name?(binding["match"]) &&
             (binding.keys - identity).empty?
         elsif binding["kind"] == "syslog.forwarding"
           SYSLOG_FORWARD_TYPES.include?(binding["log_type"]) && %w[security default-security-rules].include?(binding["rulebase"]) &&
-            %w[local vsys].include?(binding["context"]) && %w[forwarding_profile match rule].all? { |field| ResourceSchema.name?(binding[field]) } &&
-            (binding["context"] != "vsys" || ResourceSchema.name?(binding["vsys"]))
+            %w[local vsys].include?(binding["context"]) && %w[forwarding_profile match rule].all? { |field| ResourceName.name?(binding[field]) } &&
+            (binding["context"] != "vsys" || ResourceName.name?(binding["vsys"]))
         elsif binding["kind"] == "syslog.zone"
           SYSLOG_FORWARD_TYPES.include?(binding["log_type"]) && %w[local vsys].include?(binding["context"]) &&
-            %w[forwarding_profile match zone].all? { |field| ResourceSchema.name?(binding[field]) } &&
-            (binding["context"] != "vsys" || ResourceSchema.name?(binding["vsys"]))
+            %w[forwarding_profile match zone].all? { |field| ResourceName.name?(binding[field]) } &&
+            (binding["context"] != "vsys" || ResourceName.name?(binding["vsys"]))
         else false
         end
       end

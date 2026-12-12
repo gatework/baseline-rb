@@ -22,22 +22,22 @@ module Baseline
       @authentication_finding = audit.findings.find { |item| item.id == "ntp.authentication" && item.status != :not_applicable }
       @authentication_transition = authentication_transition
       if authentication_transition && !(authentication_transition.is_a?(ConfigurationOperation) && authentication_transition.kind == "ntp.authentication" &&
-          audit.configuration.fact_known?("ntp.authentication") && authentication_transition.before == audit.configuration.fact("ntp.authentication") &&
+          audit.evidence.fact_known?("ntp.authentication") && authentication_transition.before == audit.evidence.fact("ntp.authentication") &&
           @authentication_finding&.status == :fail && authentication_transition.after == @authentication_finding.expected)
         raise ArgumentError, "Invalid NTP authentication transition context"
       end
       result = super(finding, audit)
       auth = @authentication_finding
-      slots = audit.configuration.platform == "palo_alto" ? verify_panos_slot_dependencies!(result, auth, audit.configuration) : []
-      effective_authentication = authentication_transition ? authentication_transition.after : audit.configuration.fact("ntp.authentication")
-      required = auth&.expected == true || audit.configuration.fact_known?("ntp.authentication") && effective_authentication == true
-      unresolved_switch = !authentication_transition && audit.configuration.issues.any? { |issue| issue[:fact] == "ntp.authentication" }
+      slots = audit.evidence.platform == "palo_alto" ? verify_panos_slot_dependencies!(result, auth, audit.evidence) : []
+      effective_authentication = authentication_transition ? authentication_transition.after : audit.evidence.fact("ntp.authentication")
+      required = auth&.expected == true || audit.evidence.fact_known?("ntp.authentication") && effective_authentication == true
+      unresolved_switch = !authentication_transition && audit.evidence.issues.any? { |issue| issue[:fact] == "ntp.authentication" }
       if (required || unresolved_switch) && result.operations.any? { |operation| operation.action == :add && !operation.after.key?("key_id") }
         raise Blocked, :ntp_authentication_dependency
       end
-      verified = verify_key_dependencies!(result.operations, audit.configuration)
+      verified = verify_key_dependencies!(result.operations, audit.evidence)
       details = result.details.merge(verified_ntp_key_ids: verified)
-      details[:verified_ntp_slots] = slots if audit.configuration.platform == "palo_alto"
+      details[:verified_ntp_slots] = slots if audit.evidence.platform == "palo_alto"
       result.with(details: details)
     end
 

@@ -94,7 +94,7 @@ module Baseline
       @operations = operations.each_with_index.sort_by { |operation, index| [ order.fetch(operation.phase), index ] }.map(&:first).freeze
       @steps = steps.each_with_index.sort_by { |step, index| [ order.fetch(step.phase), index ] }.map(&:first).freeze
       @commands = renderer.configuration_commands(@steps).freeze
-      @review = RemediationReview.new.call(platform: audit.configuration.platform, operations: @operations, checks: @checks, renderer: renderer)
+      @review = RemediationReview.new.call(platform: audit.evidence.platform, operations: @operations, checks: @checks, renderer: renderer)
       freeze
     end
 
@@ -112,14 +112,14 @@ module Baseline
 
     # 公开结构保留指纹、逐项结果和可审核操作。
     def to_h
-      { status: status, requires_review: requires_review?, configuration_sha256: audit.configuration.sha256,
+      { status: status, requires_review: requires_review?, configuration_sha256: audit.evidence.sha256,
         policy_sha256: audit.policy_sha256, audit: audit.to_h, checks: checks.map(&:to_h),
         operations: operations.map(&:to_h), steps: steps.map(&:to_h), configuration_commands: configuration_commands, review: review }
     end
 
     # 参数值由审计结构导出，文字部分仅呈现单行命令及稳定原因码。
     def to_text
-      output = [ "baseline remediation: #{status}; 配置命令需人工审核后执行", "配置 SHA256: #{audit.configuration.sha256}; 策略 SHA256: #{audit.policy_sha256}" ]
+      output = [ "baseline remediation: #{status}; 配置命令需人工审核后执行", "配置 SHA256: #{audit.evidence.sha256}; 策略 SHA256: #{audit.policy_sha256}" ]
       checks.each do |check|
         output << "  [#{check.status}] #{check.id}#{check.reason ? " (#{check.reason})" : ''}"
         output << "    #{check.explanation}"

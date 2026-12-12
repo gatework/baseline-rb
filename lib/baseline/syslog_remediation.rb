@@ -12,7 +12,7 @@ module Baseline
 
     # 命名 profile 的原生命令必须保留配置引用，不能只通过最终地址集合证明安全。
     def call(finding, audit)
-      @panos = audit.configuration.platform == "palo_alto"
+      @panos = audit.evidence.platform == "palo_alto"
       structured = audit.findings.find { |item| item.id == "syslog.destinations" && item.status != :not_applicable }
       approved = @policy.rule("syslog.destinations", enabled_only: true) if structured
       @migrations = approved&.remediation&.fetch("binding_migrations", []) || []
@@ -20,7 +20,7 @@ module Baseline
       result = super
       return result unless @panos
       projection = if @migrations.any?
-        PaloAlto::SyslogBindingRemediation.new.call(migrations: @migrations, evidence: audit.configuration,
+        PaloAlto::SyslogBindingRemediation.new.call(migrations: @migrations, evidence: audit.evidence,
           managed_scopes: approved.managed_scopes, targets: structured.expected)
       end
       references = verify_panos_profiles!(result, audit, projection)
@@ -42,7 +42,7 @@ module Baseline
     def allow_empty_operations? = @panos && @migrations.any?
 
     def verify_panos_profiles!(result, audit, projection)
-      evidence = audit.configuration
+      evidence = audit.evidence
       unless evidence.fact_known?("syslog.profile_references") && evidence.fact_known?("syslog.declared_profile_references") &&
           evidence.fact("syslog.reference_inventory_complete") == true
         raise Blocked.new(:resource_binding_unresolved, requirements: [ "resolved_syslog_reference_inventory" ])

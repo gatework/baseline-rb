@@ -43,6 +43,9 @@ module Baseline
     end
     attr_reader :configuration, :policy_sha256, :findings, :context, :counts, :applicable
 
+    # configuration 保留原有读取接口和序列化字段，返回的是归一化证据。
+    def evidence = configuration
+
     # 冻结报告证据与检查结果，便于复现评估。
     def initialize(configuration:, policy_sha256:, findings:, context:)
       @configuration, @policy_sha256 = configuration, policy_sha256.dup.freeze
@@ -54,7 +57,7 @@ module Baseline
     end
 
     # 判断所有已选事实是否都有完整证据支持。
-    def complete? = configuration.complete? && applicable.any? && counts.fetch(:pass, 0) + counts.fetch(:fail, 0) == applicable.size
+    def complete? = evidence.complete? && applicable.any? && counts.fetch(:pass, 0) + counts.fetch(:fail, 0) == applicable.size
     # 仅在证据完整且检查通过时声明合规。
     def compliant? = complete? && counts.fetch(:pass, 0) == applicable.size
 
@@ -79,20 +82,20 @@ module Baseline
 
     # 返回公开的数据结构，并保留状态与诊断信息。
     def to_h
-      metadata.merge(configuration: configuration.to_h, findings: findings.map(&:to_h))
+      metadata.merge(configuration: evidence.to_h, findings: findings.map(&:to_h))
     end
 
     # 限制摘要大小；完整事实由 to_h 提供，避免 ACL 或账号数量膨胀元数据。
     def summary
-      metadata.merge(configuration: { platform: configuration.platform, sha256: configuration.sha256, status: configuration.status, input_complete: configuration.input_complete?,
-        issue_counts: configuration.issues.map { |issue| issue[:code] }.tally },
+      metadata.merge(configuration: { platform: evidence.platform, sha256: evidence.sha256, status: evidence.status, input_complete: evidence.input_complete?,
+        issue_counts: evidence.issues.map { |issue| issue[:code] }.tally },
         findings: findings.map(&:summary))
     end
 
     # 以有长度限制且经过转义的文本展示运维证据；完整结构仍保留在 JSON 中。
     def to_text
       output = [ "baseline: #{status}, coverage=#{coverage}%, score=#{score}, #{counts.map { |name, count| "#{name}=#{count}" }.join(', ')}",
-        "配置: #{display(configuration.platform)}, #{configuration.status}; SHA256: #{configuration.sha256}",
+        "配置: #{display(evidence.platform)}, #{evidence.status}; SHA256: #{evidence.sha256}",
         "策略 SHA256: #{policy_sha256}; 上下文: #{display(context)}" ]
       findings.each do |finding|
         output << "  [#{finding.status}] #{finding.id} | #{finding.title} | #{finding.severity}"

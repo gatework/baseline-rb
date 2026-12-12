@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require_relative "server_address"
+require_relative "resource_name"
 require_relative "resource_bindings"
 
 module Baseline
@@ -65,10 +66,7 @@ module Baseline
       end
     end
 
-    # 白名单词元不接受空白、分号及 CLI 视图控制字符。
-    def self.token?(value)
-      value.is_a?(String) && value.bytesize.between?(1, 253) && /\A[a-zA-Z0-9_][a-zA-Z0-9_.:\/-]*\z/.match?(value)
-    end
+    def self.token?(value) = ResourceName.token?(value)
 
     # 接口参数可分写类型及编号，但不能包含控制字符或额外词元。
     def self.interface_name(value)
@@ -79,10 +77,7 @@ module Baseline
       match[1] + match[2].to_s
     end
 
-    # 某些厂商的引号对象名允许空格，但不接受换行及命令分隔符。
-    def self.name?(value)
-      value.is_a?(String) && value.bytesize.between?(1, 253) && /\A[a-zA-Z0-9_][a-zA-Z0-9_.:\/ -]*\z/.match?(value) && !value.end_with?(" ")
-    end
+    def self.name?(value) = ResourceName.name?(value)
 
     # 批准对象只声明身份、作用域及受管属性，不能夹带原始命令或秘密。
     def self.validate_expected!(kind, objects)

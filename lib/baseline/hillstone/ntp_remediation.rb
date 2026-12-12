@@ -7,7 +7,7 @@ module Baseline
     # 对象审计保留路由作用域；原生操作按全局地址归并并核验全部受影响作用域。
     class NtpRemediation < NtpTargets
       def call(finding, audit, authentication_transition: nil)
-        @objects = audit.configuration.fact("ntp.associations").to_a.to_h { |object| [ object["identity"], object ] }
+        @objects = audit.evidence.fact("ntp.associations").to_a.to_h { |object| [ object["identity"], object ] }
         structured = audit.findings.find { |item| item.id == "ntp.associations" && item.status != :not_applicable }
         @scopes = structured && @policy.fetch_rule(structured.id).managed_scopes
         @source = audit.findings.find { |item| item.id == "ntp.source" && item.status != :not_applicable }

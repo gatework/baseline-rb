@@ -11,7 +11,7 @@ module Baseline
       KIND = "ntp.association"
 
       def call(finding, audit)
-        evidence = audit.configuration
+        evidence = audit.evidence
         unless evidence.fact_known?("ntp.enabled") && evidence.fact("ntp.enabled") == true
           raise Blocked.new(:unresolved_prerequisites, requirements: [ "existing_enabled_ntp_service" ])
         end

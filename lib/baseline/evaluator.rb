@@ -15,40 +15,41 @@ module Baseline
 
     # 评估适用基线规则，分别报告合规结果与证据覆盖率。
     def call(configuration:, context: {})
+      evidence = configuration
       raise ArgumentError, "Invalid baseline context" unless context.is_a?(Hash)
       unless context.keys.all? { |key| key.is_a?(String) || key.is_a?(Symbol) } && context.keys.map(&:to_s).uniq.size == context.size
         raise ArgumentError, "Ambiguous baseline context"
       end
-      context = context.transform_keys(&:to_s).merge("vendor" => configuration.platform)
+      context = context.transform_keys(&:to_s).merge("vendor" => evidence.platform)
       unless (context.keys - Policy::SCOPES).empty? && context.values.all? { |value| value.is_a?(String) && !value.strip.empty? }
         raise ArgumentError, "Invalid baseline context"
       end
-      findings = @policy.rules.select(&:enabled?).map { |rule| evaluate(rule, configuration, context) }
-      Report.new(configuration: configuration, policy_sha256: @policy.sha256, findings: findings, context: context)
+      findings = @policy.rules.select(&:enabled?).map { |rule| evaluate(rule, evidence, context) }
+      Report.new(configuration: evidence, policy_sha256: @policy.sha256, findings: findings, context: context)
     end
 
     private
 
     # 使用已知事实和解析后的策略值评估单条适用规则。
-    def evaluate(rule, configuration, context)
+    def evaluate(rule, evidence, context)
       attributes = { id: rule.id, title: rule.title, severity: rule.severity, actual: nil, expected: nil,
-        lines: configuration.sources.fetch(rule.fact, []), policy_path: [], details: {}, diagnostics: diagnostics(rule, configuration) }
-      applicable = applicability(rule, configuration, context)
+        lines: evidence.sources.fetch(rule.fact, []), policy_path: [], details: {}, diagnostics: diagnostics(rule, evidence) }
+      applicable = applicability_state(rule, evidence, context)
       return finding(attributes, :not_applicable, :scope_mismatch) if applicable == false
-      unless configuration.complete? || configuration.status == :partial
-        return finding(attributes, :unknown, configuration.status == :unsupported ? :unsupported_platform : :input_incomplete)
+      unless evidence.complete? || evidence.status == :partial
+        return finding(attributes, :unknown, evidence.status == :unsupported ? :unsupported_platform : :input_incomplete)
       end
       return finding(attributes, :unknown, :scope_unknown) if applicable.nil?
       resolution = @policy.resolve_with_path(rule, context)
       attributes[:policy_path] = resolution.path
       return finding(attributes, :unknown, resolution.reason) if resolution.reason
       expected = attributes[:expected] = resolution.value
-      unless configuration.fact_known?(rule.fact)
+      unless evidence.fact_known?(rule.fact)
         unavailable = attributes[:diagnostics].any? { |issue| issue[:code] == :unsupported_capability && issue[:fact] == rule.fact }
-        reason = !configuration.complete? ? :input_incomplete : unavailable ? :unsupported_capability : :fact_unavailable
+        reason = !evidence.complete? ? :input_incomplete : unavailable ? :unsupported_capability : :fact_unavailable
         return finding(attributes, :unknown, reason)
       end
-      actual = configuration.fact(rule.fact)
+      actual = evidence.fact(rule.fact)
       if ServerAddress::FACTS.include?(rule.fact)
         begin
           actual = ServerAddress.normalize_set(actual)
@@ -60,12 +61,12 @@ module Baseline
       attributes[:actual] = actual
       status, reason, details = compare(rule, actual, expected)
       # 不完整输入不能证明通过；仅保留补充记录也无法推翻的明确违规。
-      if !configuration.complete? && (status == :pass || status == :fail && !conclusive_violation?(rule, actual, expected, configuration))
+      if !evidence.complete? && (status == :pass || status == :fail && !conclusive_violation?(rule, actual, expected, evidence))
         status, reason = :unknown, :input_incomplete
       end
       if status == :fail || rule.operator == :resources_match
         details ||= differences(rule.operator, actual, expected)
-        attributes[:details] = configuration.complete? ? details : observed_differences(details)
+        attributes[:details] = evidence.complete? ? details : observed_differences(details)
       end
       finding(attributes, status, reason)
     end
@@ -84,10 +85,10 @@ module Baseline
     end
 
     # 采集尚未完成时，仅报告后续缺失记录也无法推翻的明确违规。
-    def conclusive_violation?(rule, actual, expected, configuration)
+    def conclusive_violation?(rule, actual, expected, evidence)
       case rule.operator
       when :all_disabled, :subset, :password_strength then true
-      when :networks_within then configuration.input_complete?
+      when :networks_within then evidence.input_complete?
       when :set_equals then (actual - expected).any?
       when :equals
         rule.fact == "snmp.write_enabled" && actual == true && expected == false ||
@@ -97,9 +98,9 @@ module Baseline
     end
 
     # 按事实路径关联诊断，说明未知原因，同时避免泄露配置文本或凭据。
-    def diagnostics(rule, configuration)
+    def diagnostics(rule, evidence)
       scopes = [ rule.fact, *rule.applies_to.fetch("facts", {}).keys ]
-      configuration.issues.select do |issue|
+      evidence.issues.select do |issue|
         fact = issue[:fact]
         !fact || scopes.any? { |scope| scope == fact || scope.start_with?("#{fact}.") || fact.start_with?("#{scope}.") }
       end
@@ -122,19 +123,19 @@ module Baseline
     end
 
     # 根据平台与设备上下文判断规则是否适用。
-    def applicability(rule, configuration, context)
+    def applicability_state(rule, evidence, context)
       unknown = false
       rule.applies_to.each do |key, expected|
         values = key == "facts" ? expected : { key => expected }
         values.each do |name, criterion|
-          known = key == "facts" ? configuration.applicability_fact_known?(name) : context.key?(name)
-          value = key == "facts" ? configuration.fact(name) : context[name]
+          known = key == "facts" ? evidence.applicability_fact_known?(name) : context.key?(name)
+          value = key == "facts" ? evidence.fact(name) : context[name]
           known &&= valid_scope_fact?(name, value) if key == "facts"
-          if !known
+          unless known
             unknown = true
-          elsif !(criterion.is_a?(Array) ? criterion.include?(value) : criterion == value)
-            return false
+            next
           end
+          return false unless Array(criterion).include?(value)
         end
       end
       unknown ? nil : true

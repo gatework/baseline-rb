@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require_relative "configuration_operation"
+require_relative "acl_reservations"
 require_relative "target_remediation"
 require_relative "operation_result"
 
@@ -24,7 +25,7 @@ module Baseline
       block!(:policy_conflict) if applicable.any? { |item| item.id != "snmp.sources" && item.expected != true }
       disabled = audit.findings.any? { |item| item.id == "snmp.enabled" && item.status != :not_applicable && item.expected == false }
       block!(:policy_conflict) if disabled
-      evidence = audit.configuration
+      evidence = audit.evidence
       block!(:snmp_service_dependency, requirements: [ "snmp.enabled" ]) unless evidence.fact_known?("snmp.enabled") && evidence.fact("snmp.enabled") == true
       global, endpoints = evidence.fact("snmp.global_access"), evidence.fact("snmp.access_endpoints")
       unless evidence.fact_known?("snmp.global_access") && global.is_a?(Hash) && global[:complete] &&
@@ -58,7 +59,8 @@ module Baseline
       block!(:acl_reference_evidence_required) unless @reserved_identifiers.is_a?(Array) && evidence.fact_known?("acl.identifiers")
       acl = target.fetch("acl")
       occupied = @reserved_identifiers + evidence.fact("acl.identifiers")
-      block!(:acl_identity_in_use) if occupied.any? { |name| name.casecmp?(acl) }
+      approved = AclReservations.canonical_identifier(acl)
+      block!(:acl_identity_in_use) if occupied.any? { |name| AclReservations.canonical_identifier(name) == approved }
       risk = applicable.any? { |item| item.severity == "critical" } ? "critical" : "high"
       operations = [ ConfigurationOperation.new(kind: "access.acl", identity: { "name" => acl }, before: nil,
         after: { "sources" => desired }, action: :add, phase: :create, risk: risk),

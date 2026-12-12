@@ -12,7 +12,7 @@ module Baseline
       Blocked = TargetRemediation::Blocked
 
       def self.operation(audit, ssh_only:, services: nil)
-        evidence = audit.configuration
+        evidence = audit.evidence
         raise Blocked, :input_incomplete unless evidence.complete?
         if ssh_only&.expected == false || audit.findings.any? { |item| item.id == "ssh.enabled" && item.status != :not_applicable && item.expected == false }
           raise Blocked, :policy_conflict
@@ -36,7 +36,7 @@ module Baseline
       end
 
       def call(audit)
-        return unless audit.configuration.platform == "cisco_nxos" && audit.configuration.complete?
+        return unless audit.evidence.platform == "cisco_nxos" && audit.evidence.complete?
         services = audit.findings.find { |item| item.id == "services.disabled" && item.status == :fail }
         return unless services && services.expected.include?("telnet") && services.actual["telnet"] == true
 

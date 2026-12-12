@@ -158,7 +158,7 @@ module Baseline
 
     # 按声明的值类型校验策略比较操作数。
     def validate_criterion!(criterion, type)
-      values = criterion.is_a?(Array) ? criterion : [ criterion ]
+      values = Array(criterion)
       unless !values.empty? && values.all? { |value| scalar?(value, type) }
         raise ArgumentError, "Invalid baseline applicability value for #{id}"
       end

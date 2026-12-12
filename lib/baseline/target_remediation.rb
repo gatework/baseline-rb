@@ -31,16 +31,16 @@ module Baseline
 
     # 将同一领域全部有效约束投影到最终对象集合，再生成最小操作集。
     def call(finding, audit)
-      unless audit.configuration.fact_known?(structured_id)
+      unless audit.evidence.fact_known?(structured_id)
         raise Blocked, :resource_unresolved
       end
-      current = audit.configuration.fact(structured_id)
+      current = audit.evidence.fact(structured_id)
       applicable = applicable_findings(audit)
       structured = applicable.find { |item| item.id == structured_id }
       legacy = applicable.find { |item| item.id == servers_id }
       effective = structured || legacy
       raise Blocked, :approved_targets_required unless effective && effective.expected
-      raise Blocked, :structured_policy_unresolved unless plannable_targets?(effective, audit.configuration)
+      raise Blocked, :structured_policy_unresolved unless plannable_targets?(effective, audit.evidence)
 
       @legacy_mode = effective.id != structured_id
       if effective.id == structured_id

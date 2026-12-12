@@ -23,7 +23,7 @@ module Baseline
       required << "syntax_profile" unless options["syntax_profile"] == "comware7"
       %w[local_fallback_access_verified tacacs_key_compatibility_verified].each { |key| required << key unless options[key] == true }
       raise Blocked.new(:unresolved_prerequisites, requirements: required) if required.any?
-      evidence = audit.configuration
+      evidence = audit.evidence
       unless evidence.fact_known?("tacacs.endpoints") && evidence.fact_known?("tacacs.schemes") && evidence.fact_known?("aaa.domain_bindings")
         raise Blocked.new(:resource_unresolved, requirements: [ "resolved_tacacs_reference_inventory" ])
       end
@@ -35,11 +35,11 @@ module Baseline
       touched = current.select { |object| managed.include?(object["scope"]) }
       targets = approved.expected
       groups = managed.filter_map { |scope| scope["group"] }
-      (current.select { |object| groups.include?(object["scope"]["group"]) } + targets).each { |object| validate_context(object, schemes) }
+      (current.select { |object| groups.include?(object["scope"]["group"]) } + targets).each { |object| validate_context!(object, schemes) }
       desired = targets.map { |object| desired_object(object, touched, bindings) }
       projected = current.reject { |object| managed.include?(object["scope"]) } + desired
       validate_transition_identity!(touched, desired)
-      validate_projected(projected.select { |object| groups.include?(object["scope"]["group"]) })
+      validate_projection!(projected.select { |object| groups.include?(object["scope"]["group"]) })
       check_constraints!(findings, projected)
       preserve_references!(projected, bindings)
       risk = findings.any? { |item| item.severity == "critical" } ? "critical" : "high"
@@ -73,7 +73,7 @@ module Baseline
     end
 
     # 当前实现不创建新方案，也不复制未建模路由、显式阻断或多端口别名。
-    def validate_context(object, schemes)
+    def validate_context!(object, schemes)
       identity, scope = object.values_at("identity", "scope")
       unless identity.keys.sort == %w[address priority role] && %w[primary secondary].include?(identity["priority"]) &&
           TacacsOperationSchema::ROLES.include?(identity["role"]) && scope.keys.sort == %w[group vrf] && scope["vrf"] == "default" &&
@@ -115,7 +115,7 @@ module Baseline
     end
 
     # 主备不能指向相同原生端点；每个主槽位只允许一个目标。
-    def validate_projected(objects)
+    def validate_projection!(objects)
       primary = objects.select { |object| object["identity"]["priority"] == "primary" }
       raise Blocked, :policy_conflict unless primary.map { |object| slot(object) }.uniq.size == primary.size
       native = objects.map { |object| [ *slot(object), object["scope"]["vrf"], IPAddr.new(object["identity"]["address"]).to_s, object.fetch("attributes", {}).fetch("port", 49) ] }

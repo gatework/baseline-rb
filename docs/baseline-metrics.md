@@ -360,6 +360,8 @@ NX-OS 使用全局 default/console 登录方法，不套用 IOS 的逐线命名�
 
 `ssh.vty_ssh_only: true` 可在完整输入、SSH 已启用且 Telnet 明确启用时生成全局 `no feature telnet`。无需虚构数字 VTY 范围，也不修改认证、控制台、ACL、密钥或其他服务。缺少明确 Telnet 状态时仍保持 unknown/blocked，不猜测跨产品默认值；SSH 禁用或策略同时要求关闭 SSH 时阻止修正。不从 false 推导开放替代协议。
 
+若 `services.disabled` 也要求关闭 Telnet，两项检查共用一个全局操作和同一条命令。单独使用 `services.disabled` 关闭 Telnet 时同样需要 SSH 已启用的证据。SSH 已禁用、批准目标冲突或所需证据缺失时，对应检查会列出受阻原因。其他已经确认且可以独立关闭的服务仍可生成操作，审核时应同时核对受阻项和操作清单。
+
 单独未满足的账户认证规则仍保留 blocked，协议修正不替代其方法链批准。复查和保存依旧分为独立人工步骤，命令生成不证明 SSH 可达或设备固件接受。见[离线示例](../examples/remediation_nxos_vty.rb)及 [Cisco 原生 SSH/Telnet 功能命令](https://www.cisco.com/c/en/us/td/docs/dcn/nx-os/nexus9000/104x/configuration/security/cisco-nexus-9000-series-nx-os-security-configuration-guide-release-104x/m-configuring-ssh-and-telnet.html)。
 
 ## NX-OS 原生 SNMP 协议启停

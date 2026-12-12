@@ -15,7 +15,7 @@ module Baseline
 
     def call(audit)
       finding = audit.findings.find { |item| item.id == "ssh.vty_aaa" }
-      return unless finding && finding.expected == true && %i[fail unknown].include?(finding.status) && VtyAuthenticationSchema.profile_for(audit.configuration.platform)
+      return unless finding && finding.expected == true && %i[fail unknown].include?(finding.status) && VtyAuthenticationSchema.profile_for(audit.evidence.platform)
       options = @policy.fetch_rule(finding.id).remediation
       return if options.empty?
       transport = audit.findings.find { |item| item.id == "ssh.vty_ssh_only" && item.status != :not_applicable && item.expected == true }
@@ -26,7 +26,7 @@ module Baseline
     private
 
     def build(audit, finding, related, transport, options)
-      evidence = audit.configuration
+      evidence = audit.evidence
       profile = options["syntax_profile"]
       ManagementAuthentication.new(audit: audit).login_path!(options: options)
       require!(evidence.fact_known?("ssh.vty"), "resolved_vty_inventory")

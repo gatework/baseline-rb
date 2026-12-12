@@ -40,7 +40,10 @@ module Baseline
           next unless slot[:address] && slot[:address] != "0.0.0.0"
           material = keys.fetch(priority, { present: nil, format: "unknown" })
           attributes = { "address" => slot[:address] }
-          %w[port timeout].each { |field| attributes[field] = settings[field][:value] if settings.dig(field, :value) }
+          %w[port timeout].each do |field|
+            value = settings.dig(field, :value)
+            attributes[field] = value unless value.nil?
+          end
           attributes["key_present"] = material[:present] unless material[:present].nil?
           lines = [ slot[:line], material[:line], *settings.values.map { |setting| setting[:line] } ].compact
           resources << ConfigurationResource.new(kind: "tacacs.endpoint", identity: { "name" => priority, "role" => "all", "priority" => priority },

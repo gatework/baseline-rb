@@ -10,7 +10,7 @@ module Baseline
     def initialize(policy:) = @policy = policy
 
     def call(finding, audit)
-      evidence = audit.configuration
+      evidence = audit.evidence
       require!(evidence.platform == "cisco_nxos" && evidence.complete? && evidence.fact_known?("snmp.enabled"), "complete_native_snmp_service_state")
       if finding.expected == true
         options = @policy.fetch_rule(finding.id).remediation
@@ -38,7 +38,7 @@ module Baseline
 
     # 只替换派生状态，不重新解析/回放秘密，不修改原输入或公开审计事实。
     def projected_findings(audit, enabled)
-      source = audit.configuration
+      source = audit.evidence
       record = { "facts" => source.facts.merge("snmp.enabled" => enabled), "sources" => source.sources, "resources" => source.resources.map(&:to_h) }
       result = CtxParser::Result.new(status: source.status, records: [ record ], issues: source.issues)
       evidence = Evidence.new(platform: source.platform, sha256: source.sha256, result: result, input_complete: source.input_complete?)

@@ -35,9 +35,9 @@ module Baseline
     def call(configuration:, platform:, complete: false, context: {})
       snapshot = configuration.is_a?(String) ? configuration.dup.freeze : configuration
       audit = @audit.call(configuration: snapshot, platform: platform, complete: complete, context: context)
-      renderer = RENDERERS.fetch(audit.configuration.platform, CommandRenderer).new
+      renderer = RENDERERS.fetch(audit.evidence.platform, CommandRenderer).new
       identifiers = @policy.rules.select(&:enabled?).flat_map { |rule| rule.remediation.fetch("access_targets", []).map { |target| target.fetch("acl") } }
-      reserved = audit.configuration.complete? ? AclReservations.from(configuration: snapshot, identifiers: identifiers) : nil
+      reserved = audit.evidence.complete? ? AclReservations.from(configuration: snapshot, identifiers: identifiers) : nil
       RemediationPlanner.new(policy: @policy, renderer: renderer, reserved_acl_identifiers: reserved).call(audit)
     end
 

@@ -11,7 +11,7 @@ module Baseline
     def initialize(audit:) = @audit = audit
 
     def call(options:, role:)
-      evidence = @audit.configuration
+      evidence = @audit.evidence
       profile = { "h3c" => "comware7", "huawei" => "vrp_s_series" }[evidence.platform]
       require!(profile && profile == options["syntax_profile"], "native_management_method_syntax_profile")
       require!(evidence.complete?, "complete_configuration")
@@ -35,7 +35,7 @@ module Baseline
       authentication = call(options: options, role: "authentication")
       methods = authentication[:methods].map { |method| method.transform_keys(&:to_s) }
       require!(methods == options["methods"], "existing_approved_management_method_chain")
-      selected = @audit.configuration.fact("aaa.bindings")
+      selected = @audit.evidence.fact("aaa.bindings")
       roles = selected.group_by { |row| row[:role] }
       complete = roles.keys.sort == %w[accounting authentication authorization] && roles.values.all? do |rows|
         row = rows.first
@@ -46,7 +46,7 @@ module Baseline
       require!(complete, "resolved_management_login_roles")
       selected.reject { |row| row[:role] == "authentication" }.each do |row|
         row[:methods].select { |method| method[:kind] == "tacacs" }.each do |method|
-          verify_target!(method[:group], row[:role], @audit.configuration, options)
+          verify_target!(method[:group], row[:role], @audit.evidence, options)
         end
       end
       authentication
@@ -76,7 +76,7 @@ module Baseline
       expected = audit.findings.find { |finding| finding.id == "tacacs.endpoints" && finding.status != :not_applicable }&.expected
       expected.to_a.each do |target|
         next unless target.key?("bindings") && target["identity"]["role"] == role
-        current = audit.configuration.fact("tacacs.endpoints").find { |item| item["identity"] == target["identity"] && item["scope"] == target["scope"] }
+        current = audit.evidence.fact("tacacs.endpoints").find { |item| item["identity"] == target["identity"] && item["scope"] == target["scope"] }
         require!(current && current.key?("bindings"), "resolved_tacacs_reference_inventory")
         bindings = current["bindings"].reject { |binding| binding["domain"]&.casecmp?(row[:domain]) && binding["role"] == role }
         position = methods.index { |method| method["kind"] == "tacacs" && method["group"].casecmp?(target["scope"]["group"]) }

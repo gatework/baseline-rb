@@ -12,7 +12,7 @@ module Baseline
       raise TargetRemediation::Blocked, :approved_protocols_required unless finding.expected == true
       enabled = audit.findings.find { |item| item.id == "ssh.enabled" && item.status != :not_applicable }
       raise TargetRemediation::Blocked, :policy_conflict if enabled&.expected == false
-      evidence = audit.configuration
+      evidence = audit.evidence
       return [ CiscoNxos::TelnetRemediation.operation(audit, ssh_only: finding) ] if evidence.platform == "cisco_nxos"
       raise TargetRemediation::Blocked, :vty_scope_unresolved unless evidence.fact_known?("ssh.vty")
       vtys = evidence.fact("ssh.vty")

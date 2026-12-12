@@ -27,6 +27,30 @@ RSpec.describe "Standalone baseline assessment" do
     end
   end
 
+  it "parses native Radware configuration without requiring the aggregate entry point" do
+    script = <<~'RUBY'
+      require "baseline/radware/parser"
+      abort "Aggregate entry loaded" if defined?(Baseline::Audit)
+      source = "script start \"Alteon Application Switch configuration\" 4\n/* Version 33.0.20.0, SYNTHETIC\n/c/sys/ntp\n on\n prisrv 192.0.2.10\n"
+      result = Baseline::Radware::Parser.parse(source, complete: true)
+      abort "Missing native NTP facts" unless result.complete? && result.records.first.fetch("facts").fetch("ntp.servers") == [ "192.0.2.10" ]
+    RUBY
+    _, stderr, status = Open3.capture3(RbConfig.ruby, "-rbundler/setup", "-I", File.expand_path("../lib", __dir__), "-e", script)
+    expect(status).to be_success, stderr
+  end
+
+  it "validates resource bindings when loaded before the resource schema" do
+    script = <<~'RUBY'
+      require "baseline/resource_bindings"
+      domain = { "kind" => "aaa.domain", "domain" => "ops", "role" => "authentication", "position" => "primary" }
+      match = { "kind" => "syslog.device", "log_type" => "system", "match" => "system events" }
+      abort unless Baseline::ResourceBindings.validate!("tacacs.endpoint", [ domain ])
+      abort unless Baseline::ResourceBindings.validate!("syslog.destination", [ match ])
+    RUBY
+    _, stderr, status = Open3.capture3(RbConfig.ruby, "-rbundler/setup", "-I", File.expand_path("../lib", __dir__), "-e", script)
+    expect(status).to be_success, stderr
+  end
+
   it "evaluates text without Rails, Netstack, a connector or a database" do
     script = <<~RUBY
       require "baseline"

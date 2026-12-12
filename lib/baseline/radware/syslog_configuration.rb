@@ -63,7 +63,7 @@ module Baseline
           object = ConfigurationResource.new(kind: "syslog.destination", identity: { "name" => name }, scope: {}, attributes: attributes, lines: provenance)
           resources << object.to_h
           selected = attributes.fetch("types").first
-          ready = syslog_features_ready(selected, default: default, features: features)
+          ready = syslog_feature_state(selected, default: default, features: features)
           ready = nil if ready == false && audit_enabled != false && ([ "all", "audit" ] + GROUPS).include?(selected)
           readiness_unknown ||= ready.nil?
           active << attributes["address"] if ready
@@ -100,7 +100,7 @@ module Baseline
         major == 33 || major == 32 && (minor == 4 && patch >= 11 || minor == 6 && patch >= 1 || minor > 6)
       end
 
-      def syslog_features_ready(selected, default:, features:)
+      def syslog_feature_state(selected, default:, features:)
         if selected == "all"
           states = (FEATURES - [ "all" ]).map { |feature| features.fetch(feature, default) }
           return true if states.include?(true)

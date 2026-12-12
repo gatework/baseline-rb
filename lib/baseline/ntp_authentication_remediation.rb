@@ -26,7 +26,7 @@ module Baseline
     private
 
     def build(audit, auth, related)
-      evidence = audit.configuration
+      evidence = audit.evidence
       raise Blocked, :input_incomplete unless evidence.complete?
       unless evidence.fact_known?("ntp.authentication") && [ true, false ].include?(evidence.fact("ntp.authentication"))
         raise Blocked.new(:ntp_authentication_state_required, requirements: [ "known_ntp_authentication_state" ])

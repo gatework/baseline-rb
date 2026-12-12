@@ -65,7 +65,7 @@ module Baseline
           { name: section.text, protocols: nxos? ? nxos_remote_protocols : effective_configured_value(/\Atransport input\s+((?:all|none|ssh|telnet)(?:\s+(?:ssh|telnet))*)\z/, entries: section.children,
               family: /\A(?:no )?transport input\b/, fact: "ssh.vty_ssh_only", reset: /\Ano transport input(?:\s+\S+)*\z/)&.split,
             authentication: login[:authentication], authentication_list: login[:authentication_list],
-            acl_vrf_also: acl_entries.reverse.find { |entry| /\A(?:no )?access-class\b/.match?(entry.text) }&.text&.end_with?(" vrf-also") == true,
+            acl_vrf_also: acl_entries.reverse_each.find { |entry| /\A(?:no )?access-class\b/.match?(entry.text) }&.text&.end_with?(" vrf-also") == true,
             acl: effective_configured_value(/\Aaccess-class\s+(\S+)\s+in(?:\s+vrf-also)?\z/, entries: acl_entries,
               family: /\A(?:no )?access-class\b/, fact: "management.acl",
               reset: /\Ano access-class(?:\s+\S+\s+in(?:\s+vrf-also)?)?\z/), line: section.line }
@@ -403,7 +403,7 @@ module Baseline
       # 最后有效密钥声明独占证据；撤销和缺失材料不能继承旧值或把编码标识当成秘密。
       def final_tacacs_key(entries, command)
         prefix = Regexp.escape(command)
-        entry = entries.reverse.find { |candidate| /\A(?:no )?#{prefix}(?:\s|\z)/.match?(candidate.text) }
+        entry = entries.reverse_each.find { |candidate| /\A(?:no )?#{prefix}(?:\s|\z)/.match?(candidate.text) }
         return unless entry
         return if entry.text == "no #{command}"
         return entry if entry.text.start_with?("#{command} ") && tacacs_key_material(entry.text.delete_prefix("#{command} "))

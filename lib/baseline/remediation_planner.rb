@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require_relative "configuration_operation"
+require_relative "acl_reservations"
 require_relative "remediation_plan"
 require_relative "syslog_remediation"
 require_relative "ntp_remediation"
@@ -111,7 +112,7 @@ module Baseline
 
       specialized = domain_check(finding, audit, compilation)
       return specialized if specialized
-      return unavailable_check(finding, audit.configuration) unless plannable?(finding, audit.configuration)
+      return unavailable_check(finding, audit.evidence) unless plannable?(finding, audit.evidence)
       return unsupported_check(finding) unless @renderer.supports?(finding.id)
 
       plan_supported(finding, audit, compilation, conflicts)
@@ -125,7 +126,7 @@ module Baseline
 
     # 专项审核要保留对象证据，即使厂商还没有对应的命令实现。
     def domain_check(finding, audit, compilation)
-      evidence = audit.configuration
+      evidence = audit.evidence
       return manual_check(CredentialRemediation, finding, evidence) if CredentialRemediation.applicable?(finding, evidence)
       if SnmpPermissionRemediation.applicable?(finding, evidence)
         return compile_snmp_permission(finding, audit, compilation) if @policy.fetch_rule(finding.id).remediation.fetch("group_migrations", []).any?
@@ -209,7 +210,7 @@ module Baseline
     end
 
     def missing_prerequisites(id, audit)
-      evidence = audit.configuration
+      evidence = audit.evidence
       missing = @renderer.prerequisites(id).reject { |fact, expected| evidence.fact_known?(fact) && evidence.fact(fact) == expected }.keys
       return missing if missing.any? || id != "snmp.versions"
 
@@ -231,7 +232,7 @@ module Baseline
     end
 
     def compile_aaa_chain(finding, audit, compilation)
-      handler = audit.configuration.platform == "cisco_nxos" ? NxosAaaRemediation : AaaChainRemediation
+      handler = audit.evidence.platform == "cisco_nxos" ? NxosAaaRemediation : AaaChainRemediation
       operations = Array(handler.new(policy: @policy).call(finding, audit))
       compile(finding, compilation, operations, verified_aaa_operation_ids: operations.map(&:id),
         details: { verification_scope: :configured_inventory_and_external_management_approval })
@@ -241,7 +242,7 @@ module Baseline
       result = SnmpGroupMigration.new(policy: @policy).call(finding, audit)
       compile(finding, compilation, result.operations, details: result.details, verified_snmp_permission_operation_ids: result.operations.map(&:id))
     rescue TargetRemediation::Blocked => error
-      review = SnmpPermissionRemediation.new.call(finding, audit.configuration)
+      review = SnmpPermissionRemediation.new.call(finding, audit.evidence)
       check(finding, :blocked, error.reason, requirements: error.requirements, details: review[:details])
     end
 
@@ -251,11 +252,9 @@ module Baseline
       targets = @policy.rules.select { |rule| applicable.include?(rule.id) }.flat_map do |rule|
         rule.remediation.fetch("access_targets", []).map { |target| [ rule.id.split(".").first, target ] }
       end
-      targets.group_by do |_, target|
-        name = target.fetch("acl")
-        /\A[0-9]+\z/.match?(name) ? name.sub(/\A0+(?=[0-9])/, "") : name.downcase
-      end.values.select { |uses| uses.map { |domain, target| [ domain, target.fetch("endpoint") ] }.uniq.size > 1 }
-        .flat_map { |uses| uses.map(&:first) }.uniq
+      allocations = targets.group_by { |_, target| AclReservations.canonical_identifier(target.fetch("acl")) }
+      conflicts = allocations.values.select { |uses| uses.map { |domain, target| [ domain, target.fetch("endpoint") ] }.uniq.size > 1 }
+      conflicts.flat_map { |uses| uses.map(&:first) }.uniq
     end
 
     # 整个访问领域先完整渲染，再加入创建及重绑；不能只暴露前半段方案。
@@ -269,7 +268,7 @@ module Baseline
     def snmp_version_requirements(audit)
       rule = @policy.fetch_rule("snmp.versions")
       required = rule.remediation["existing_v3_access_verified"] == true ? [] : [ "existing_v3_access_verified" ]
-      evidence = audit.configuration
+      evidence = audit.evidence
       groups, users = evidence.fact("snmp.groups"), evidence.fact("snmp.users")
       usable = evidence.fact_known?("snmp.groups") && evidence.fact_known?("snmp.users") && groups.is_a?(Hash) && users.is_a?(Array) &&
         users.any? { |user| user[:auth] && user[:priv] && groups.key?(user[:group]) && !groups[user[:group]][:write].nil? }
