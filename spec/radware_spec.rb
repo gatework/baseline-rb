@@ -88,4 +88,17 @@ RSpec.describe "Alteon native NTP evidence" do
     text = source.sub(" on\n", " off\n") + "/c/sys\n note \"multiline\n/c/sys/ntp\n on\n prisrv 192.0.2.10\n\"\n"
     expect(audit(text).findings.map(&:status)).to eq([ :fail, :fail ])
   end
+
+  it "discards an incomplete final leaf before projecting facts, resources and source lines" do
+    prefix = source.lines.take(4).join
+    checks = { "ntp.servers" => { "expected" => [ "192.0.2.10" ] } }
+    cut = prefix + " prisrv 192.0.2.1"
+    partial = audit(cut, complete: false, checks: checks)
+    expect(partial.configuration.issues).to include(hash_including(code: :incomplete_final_line))
+    expect(partial.configuration.resources).to be_empty
+    expect(partial.findings.first).to have_attributes(status: :unknown, reason: :input_incomplete, actual: [])
+    expect(partial.findings.first.lines).not_to include(5)
+    expect(audit(cut + "\n", complete: false, checks: checks).status).to eq(:fail)
+    expect(audit(cut + "0", checks: checks).status).to eq(:pass)
+  end
 end

@@ -185,15 +185,19 @@ module Baseline
       end
 
       # VRP 的版本命令单独归约，避免套用 Comware 撤销语法。
-      def snmp_versions
-        versions = last_configured_value(/\Asnmp-agent sys-info version\s+(.+)\z/)&.split
-        versions == [ "all" ] ? %w[v1 v2c v3] : versions
+      def record_snmp_versions
+        entries = matching_blocks(/\A(?:(?:undo )?snmp-agent sys-info version(?:\s|\z)|undo snmp-agent\z)/)
+        version = effective_configured_value(/\Asnmp-agent sys-info version\s+(all|(?:v1|v2c|v3)(?:\s+(?:v1|v2c|v3))*)\z/,
+          entries: entries, family: /\A/, fact: "snmp.versions")
+        return unless version
+
+        record_fact("snmp.versions", version == "all" ? %w[v1 v2c v3] : version.split.uniq, entries.last(1))
       end
 
       # 提取轮询权限、用户安全属性及来源限制。
       def parse_snmp
         enabling_entries = []
-        record_fact("snmp.versions", snmp_versions)
+        record_snmp_versions
         communities = matching_blocks(/\Asnmp-agent community\b/).filter_map do |entry|
           match = /\Asnmp-agent community (read|write)\s+(?:(simple|cipher)\s+)?(\S+)(.*)\z/.match(entry.text)
           unless match && !(match[2].nil? && %w[simple cipher].include?(match[3]))

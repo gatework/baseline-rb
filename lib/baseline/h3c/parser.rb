@@ -64,7 +64,7 @@ module Baseline
       end
 
       # 启用与撤销只更新列出的版本；损坏声明不能回落到旧的通过值。
-      def snmp_versions
+      def record_snmp_versions
         versions = nil
         matching_blocks(/\A(?:undo )?snmp-agent(?: sys-info version(?:\s|\z)|\z)/).each do |entry|
           if entry.text == "undo snmp-agent"
@@ -88,7 +88,7 @@ module Baseline
             (versions.to_a + selected).uniq
           end
         end
-        versions
+        record_fact("snmp.versions", versions)
       end
 
       # 匹配当前平台显式启用 SSH 的命令。

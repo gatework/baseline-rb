@@ -51,13 +51,19 @@ module Baseline
           end
         end
         service_states = MANAGEMENT_SERVICES.to_h do |name|
-          values = states.map { |state| state[name] }
-          enabled = values.include?(true) ? true : values.any? && values.all?(false) ? false : nil
-          [ name, enabled ]
+          [ name, service_state(states.map { |state| state[name] }) ]
         end
         record_fact("ssh.enabled", service_states["ssh"])
         record_fact("services", service_states.slice("telnet", "http", "https", "ftp"))
         record_management_sources
+      end
+
+      # 任一显式启用即可确认开放，只有每个接口均显式关闭时才确认关闭。
+      def service_state(values)
+        return true if values.include?(true)
+        return false if !values.empty? && values.all?(false)
+
+        nil
       end
 
       # 信任主机可使用 CIDR、掩码、区间或 any；跨协议按保守并集处理。
@@ -96,7 +102,8 @@ module Baseline
             scope["vrf_mode"] = "named" if options.first == "vrouter" && options[1] == "default"
             options = options.drop(2)
           end
-          valid = server_address?(parts[2]) && %w[tcp udp secure-tcp].include?(options[0]) && parse_service_port(options[1])&.positive?
+          port = parse_service_port(options[1])
+          valid = server_address?(parts[2]) && %w[tcp udp secure-tcp].include?(options[0]) && port&.positive?
           tail = options.drop(2)
           tail = tail.drop(1) if options[0] == "secure-tcp" && tail.first == "server-cert-check-disable"
           valid &&= tail.empty? || tail.first == "type" && tail.size >= 2
@@ -105,7 +112,7 @@ module Baseline
             next
           end
           types = tail.first == "type" ? tail.drop(1).uniq.sort : []
-          identity = { "address" => parts[2], "protocol" => options[0], "port" => options[1].to_i }
+          identity = { "address" => parts[2], "protocol" => options[0], "port" => port }
           identity["types"] = types unless types.empty?
           attributes = options.include?("server-cert-check-disable") ? { "certificate_check" => false } : {}
           if scope.values.all? { |value| ResourceSchema.token?(value) } && types.all? { |value| ResourceSchema.token?(value) }
@@ -119,7 +126,7 @@ module Baseline
           analyze(entry) { ServerAddress.normalize(parts[2]) }
         end
         record_fact("syslog.servers", servers.uniq, entries)
-        record_fact("syslog.source", sources.first, entries) if sources.any? && sources.first && sources.uniq.one?
+        record_fact("syslog.source", sources.first, entries) if sources.first && sources.uniq.size == 1
         record_unknown_fact("syslog", matching_blocks(/\Ano logging syslog\b/)) if matching_blocks(/\Ano logging syslog\b/).any?
       end
 

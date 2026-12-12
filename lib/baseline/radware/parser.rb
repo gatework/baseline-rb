@@ -51,9 +51,7 @@ module Baseline
         end
       end
 
-      def parse_output(text, complete:)
-        text = CtxParser::Input.text(text, encoding: :utf8, max_bytes: 16 * 1024 * 1024)
-        read_configuration(text, document_class: Document)
+      def flatten_entries
         entries = []
         stack = roots.reverse
         until stack.empty?
@@ -61,14 +59,22 @@ module Baseline
           entries << entry
           stack.concat(entry.children.reverse)
         end
+        entries
+      end
+
+      def parse_output(text, complete:)
+        text = CtxParser::Input.text(text, encoding: :utf8, max_bytes: 16 * 1024 * 1024)
+        read_configuration(text, document_class: Document)
+        issues = document.issues.dup
+        issues << { code: :input_not_confirmed_complete } unless complete
+        issues << { code: :incomplete_final_line } if issues.any? && exclude_incomplete_final_line
+        # 末行过滤会重建配置树，所有领域必须读取过滤后的同一份记录。
+        entries = flatten_entries
         product = entries.any? { |entry| /\Ascript start "Alteon [^"]+" \d+(?:\s|\z)/.match?(entry.text) }
         versions = document.versions.to_a
         unless product && versions.any? && versions.all? { |version| version && /\A(?:31|32|33)\./.match?(version) } && versions.uniq.length == 1
           return CtxParser::Result.new(status: :unsupported, issues: [ { code: :unsupported_product_profile } ])
         end
-        issues = document.issues.dup
-        issues << { code: :input_not_confirmed_complete } unless complete
-        issues << { code: :incomplete_final_line } if (!complete || issues.any?) && exclude_incomplete_final_line
         facts, sources, resources, domain_issues = parse_ntp_configuration(entries)
         log_facts, log_sources, log_resources, log_issues = parse_syslog_configuration(entries, version: versions.first)
         facts.merge!(log_facts)

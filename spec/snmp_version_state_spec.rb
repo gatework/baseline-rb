@@ -44,3 +44,26 @@ RSpec.describe "H3C SNMP version state" do
     expect(evidence("undo snmp-agent sys-info version v1").fact_known?("snmp.versions")).to be(false)
   end
 end
+
+RSpec.describe "Huawei SNMP version state" do
+  def finding(*commands)
+    policy = Baseline::Policy.new("version" => 1, "checks" => { "snmp.versions" => { "expected" => [ "v3" ] } })
+    source = [ "sysname LAB", "snmp-agent sys-info version v3", *commands ].join("\n") + "\n"
+    Baseline::Audit.new(policy: policy).call(configuration: source, platform: :huawei, complete: true).findings.first
+  end
+
+  it "never falls back to an old version after unmodeled or damaged declarations" do
+    [ "snmp-agent sys-info version", "snmp-agent sys-info version v4", "snmp-agent sys-info version all v3",
+      "undo snmp-agent sys-info version v3", "undo snmp-agent" ].each do |command|
+      result = finding(command)
+      expect(result.status).to eq(:unknown)
+      expect(result.diagnostics).to include(hash_including(fact: "snmp.versions", lines: [ 3 ]))
+    end
+  end
+
+  it "uses only the final declaration and reports its provenance" do
+    expect(finding("snmp-agent sys-info version v2c")).to have_attributes(actual: [ "v2c" ], lines: [ 3 ], status: :fail)
+    expect(finding("snmp-agent sys-info version all")).to have_attributes(actual: %w[v1 v2c v3])
+    expect(finding("snmp-agent sys-info version", "snmp-agent sys-info version v3")).to have_attributes(status: :pass, lines: [ 4 ])
+  end
+end

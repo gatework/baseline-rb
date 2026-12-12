@@ -43,6 +43,33 @@ RSpec.describe Baseline::Hillstone::Parser do
     expect(result.fact("tacacs.login")).to be_nil
   end
 
+  it "distinguishes explicit denials from missing evidence across interfaces" do
+    off = "interface ethernet0/0\n no manage ssh\n no manage telnet\nexit\n"
+    result = parse("hostname LAB\n" + off + off.sub("0/0", "0/1"))
+    expect(result.fact("ssh.enabled")).to be(false)
+    expect(result.fact("services")).to include("telnet" => false, "http" => nil)
+    expect(parse(off + "interface ethernet0/1\nexit\n").fact("ssh.enabled")).to be_nil
+    expect(parse(off + "interface ethernet0/1\n manage ssh\nexit\n").fact("ssh.enabled")).to be(true)
+  end
+
+  it "requires the same explicit source on every syslog destination in either order" do
+    left = "logging syslog 192.0.2.1 source-interface Loopback0 udp 514\n"
+    right = "logging syslog 192.0.2.2 udp 514\n"
+    [ left + right, right + left, left + right.sub("udp", "source-interface Loopback1 udp") ].each do |text|
+      expect(parse("hostname LAB\n" + text).fact_known?("syslog.source")).to be(false)
+    end
+    expect(parse(left + left.sub("2.1 ", "2.2 ")).fact("syslog.source")).to eq("Loopback0")
+  end
+
+  it "uses the parsed service port consistently and keeps invalid ports unresolved" do
+    source = "hostname LAB\nlogging syslog 192.0.2.1 udp "
+    result = parse(source + "snmp\n")
+    expect(result.resources.first.identity["port"]).to eq(161)
+    %w[0 65536 unknown].each do |port|
+      expect(parse("#{source}#{port}\n").fact_known?("syslog.destinations")).to be(false)
+    end
+  end
+
   it "combines trusted ranges and preserves explicitly unrestricted exposure" do
     result = parse(configuration + "admin host any ssh\n")
     expect(result.fact("management.acl.sources")).to eq([ "0.0.0.0/0" ])
