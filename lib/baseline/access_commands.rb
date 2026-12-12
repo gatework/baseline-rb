@@ -2,6 +2,7 @@
 
 require "ipaddr"
 require_relative "access_operation_schema"
+require_relative "invalid_command_parameter"
 
 module Baseline
   # 来源 ACL 的创建先于端点重绑，厂商语法和 VRF 修饰符不能互相替换。
@@ -67,7 +68,7 @@ module Baseline
       else
         /\A2\d{3}\z/.match?(name)
       end
-      raise ArgumentError, "Invalid vendor ACL identity" unless valid
+      raise InvalidCommandParameter, "Invalid vendor ACL identity" unless valid
     end
   end
 end

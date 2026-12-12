@@ -8,7 +8,7 @@ module Baseline
     Result = Data.define(:operations, :details, :projected) do
       # 投影仅在领域规划器之间传递，不复制进每个检查的公开 details。
       def initialize(operations:, details:, projected: nil)
-        super(operations: operations, details: details, projected: CtxParser::Immutable.copy(projected))
+        super(operations: operations.dup.freeze, details: CtxParser::Immutable.copy(details), projected: CtxParser::Immutable.copy(projected))
       end
     end
     class Blocked < StandardError
@@ -78,7 +78,7 @@ module Baseline
       raise Blocked, :resource_unresolved if operations.empty? && !allow_empty_operations?
       operations, details = order_for_capacity(operations, current, projected, applicable)
       ordered = operations.sort_by { |item| { prepare: -1, create: 0, update: 1, remove: 2 }.fetch(item.phase) }.freeze
-      Result.new(operations: ordered, details: CtxParser::Immutable.copy(details), projected: projected)
+      Result.new(operations: ordered, details: details, projected: projected)
     end
 
     private

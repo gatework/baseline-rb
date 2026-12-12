@@ -7,6 +7,8 @@ require "ipaddr"
 module Baseline
   # 按首次匹配规则分析 IPv4 来源 ACL；不支持的语法保持未知。
   class Acl
+    class UnsupportedAddressFamily < ArgumentError; end
+
     attr_reader :name, :rules, :line, :supported
 
     # 冻结有序 ACL 规则及其来源、支持状态。
@@ -38,7 +40,7 @@ module Baseline
     def self.source_network(address, wildcard = nil)
       return "0.0.0.0/0" if address == "any"
       ip = IPAddr.new(address)
-      raise ArgumentError, "IPv4 ACL required" unless ip.ipv4?
+      raise UnsupportedAddressFamily, "IPv4 ACL required" unless ip.ipv4?
       if wildcard
         mask = IPAddr.new(wildcard == "0" ? "0.0.0.0" : wildcard)
         value = mask.to_i
@@ -52,7 +54,7 @@ module Baseline
     # 将网络前缀转换为包含首尾地址的整数区间。
     def self.ipv4_range(cidr)
       ip = IPAddr.new(cidr)
-      raise ArgumentError, "IPv4 ACL required" unless ip.ipv4?
+      raise UnsupportedAddressFamily, "IPv4 ACL required" unless ip.ipv4?
       [ ip.to_range.first.to_i, ip.to_range.last.to_i ]
     end
 

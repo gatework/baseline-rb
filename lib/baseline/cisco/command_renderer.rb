@@ -18,10 +18,10 @@ module Baseline
         end
         address = operation.identity.fetch("address")
         if /[\[\]%]/.match?(address) || %w[host server ipv6 vrf use-vrf].include?(address.downcase)
-          raise ArgumentError, "Invalid destination spelling"
+          raise InvalidCommandParameter, "Invalid destination spelling"
         end
         vrf = operation.scope.fetch("vrf")
-        raise ArgumentError, "Invalid routing scope" unless ResourceSchema.token?(vrf)
+        raise InvalidCommandParameter, "Invalid routing scope" unless ResourceSchema.token?(vrf)
         commands = []
         commands << syslog_removal(address, vrf) if %i[remove replace].include?(operation.action)
         commands << syslog_addition(address, vrf, operation.after) if operation.after

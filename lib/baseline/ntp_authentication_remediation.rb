@@ -71,7 +71,7 @@ module Baseline
       blocked(auth, related, error.reason, error.requirements)
     rescue CommandRenderer::UnsupportedOperation
       blocked(auth, related, :unsupported_setting, [])
-    rescue ArgumentError
+    rescue InvalidCommandParameter
       blocked(auth, related, :invalid_command_parameter, [])
     end
 

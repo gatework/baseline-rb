@@ -28,7 +28,11 @@ module Baseline
       end
 
       # 将稳定的结果原因代码转换为易读说明。
-      def explanation = reason ? Report::REASONS.fetch(reason, reason.to_s) : "满足基线要求"
+      def explanation
+        return Report::REASONS.fetch(reason, reason.to_s) if reason
+        status == :pass ? "满足基线要求" : "检查结果未提供原因，需进一步核实"
+      end
+
       # 返回公开的数据结构，并保留状态与诊断信息。
       def to_h = super.merge(explanation: explanation)
 
@@ -41,7 +45,7 @@ module Baseline
 
     # 冻结报告证据与检查结果，便于复现评估。
     def initialize(configuration:, policy_sha256:, findings:, context:)
-      @configuration, @policy_sha256 = configuration, policy_sha256
+      @configuration, @policy_sha256 = configuration, policy_sha256.dup.freeze
       @findings = findings.dup.freeze
       @context = CtxParser::Immutable.copy(context)
       @counts = @findings.map(&:status).tally.freeze

@@ -40,6 +40,8 @@ module Baseline
           view: platform == "palo_alto" ? :configuration : :operational, requires_review_and_validation: changed,
           requires_target_version_commit_decision: changed && platform == "huawei", contains_unresolved_checks: checks.any? { |check| check.status == :blocked } },
         rollback: { status: !changed ? :not_applicable : unavailable.any? ? :manual_required : :requires_replanning,
+          rollback_target: changed ? :previous_state : :not_applicable, inverse_available: changed && unavailable.empty?, execution_status: :not_executed,
+          # 兼容旧报告。restores_previous_state 仅描述目标，不代表存在完整逆操作或已经执行。
           inverse_operations: inverse, unavailable: unavailable, configuration_commands: [], restores_previous_state: changed,
           approved_baseline_status: changed ? :not_verified : :not_applicable, requires_baseline_revalidation: changed,
           requires_fresh_snapshot: changed, requires_separate_approval: changed, requires_dependency_revalidation: changed }

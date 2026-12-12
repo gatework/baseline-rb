@@ -51,6 +51,43 @@ RSpec.describe Baseline::Evaluator, "partial configuration evidence" do
     expect(full.findings.first.details).to eq(missing: [ "192.0.2.11" ], unexpected: [])
   end
 
+  it "reports observed resource differences without claiming missing objects from a partial snapshot" do
+    target = { "identity" => { "address" => "192.0.2.2" }, "scope" => { "vrf" => "default" } }
+    checks = { "syslog.destinations" => { "expected" => [ target ], "managed_scopes" => [ target["scope"] ] } }
+    text = "sysname LAB\ninfo-center loghost 192.0.2.1\n"
+    report = audit(checks, body: text, complete: false)
+    finding = report.findings.first
+    expect(finding.status).to eq(:unknown)
+    expect(finding.details).not_to have_key(:missing)
+    expect(finding.details[:unexpected].size).to eq(1)
+    expect(finding.details[:verification_scope]).to eq(:objects_only)
+    expect(report.to_text).not_to include("missing")
+    complete = audit(checks, body: text, complete: true).findings.first
+    expect(complete.details[:missing]).to eq([ target ])
+  end
+
+  it "suppresses missing nested bindings too, retaining independently observed bindings" do
+    binding = { "kind" => "aaa.domain", "domain" => "ops", "role" => "authentication", "position" => "primary" }
+    target = { "identity" => { "address" => "192.0.2.2", "role" => "authentication" },
+      "scope" => { "group" => "T" }, "bindings" => [ binding ] }
+    policy = Baseline::Policy.new("version" => 1, "checks" => { "tacacs.endpoints" => { "expected" => [ target ] } })
+    [ [], [ binding.merge("domain" => "old") ] ].each do |bindings|
+      actual = target.merge("bindings" => bindings)
+      result = CtxParser::Result.new(status: :partial, records: [ { "facts" => { "tacacs.endpoints" => [ actual ] } } ])
+      evidence = Baseline::Evidence.new(platform: "h3c", sha256: "synthetic", result: result)
+      finding = described_class.new(policy: policy).call(configuration: evidence).findings.first
+      expect(finding.status).to eq(:unknown)
+      expect(finding.details.fetch(:verification_scope)).to eq(:objects_and_requested_bindings)
+      if bindings.empty?
+        expect(finding.details).not_to have_key(:binding_differences)
+      else
+        difference = finding.details.fetch(:binding_differences).first
+        expect(difference).not_to have_key(:missing)
+        expect(difference[:unexpected]).to eq(bindings)
+      end
+    end
+  end
+
   it "does not pass matching sets, sufficient counts, or explicitly disabled services from partial input" do
     checks = { "ntp.servers" => { "expected" => [ "192.0.2.10" ] }, "ntp.minimum_servers" => { "expected" => 1 },
       "services.disabled" => { "expected" => [ "http" ] } }

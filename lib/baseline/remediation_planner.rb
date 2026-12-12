@@ -173,7 +173,7 @@ module Baseline
       check(finding, :blocked, error.reason, requirements: error.requirements)
     rescue CommandRenderer::UnsupportedOperation
       check(finding, :blocked, :unsupported_setting)
-    rescue ArgumentError
+    rescue InvalidCommandParameter
       check(finding, :blocked, :invalid_command_parameter)
     end
 
@@ -190,7 +190,7 @@ module Baseline
       check(finding, :blocked, error.reason, requirements: error.requirements)
     rescue CommandRenderer::UnsupportedOperation
       check(finding, :blocked, :unsupported_setting)
-    rescue ArgumentError
+    rescue InvalidCommandParameter
       check(finding, :blocked, :invalid_command_parameter)
     end
 
@@ -207,7 +207,7 @@ module Baseline
       check(finding, :blocked, error.reason, requirements: error.requirements, details: review[:details])
     rescue CommandRenderer::UnsupportedOperation
       check(finding, :blocked, :unsupported_setting)
-    rescue ArgumentError
+    rescue InvalidCommandParameter
       check(finding, :blocked, :invalid_command_parameter)
     end
 
@@ -236,7 +236,7 @@ module Baseline
       check(finding, :blocked, error.reason, requirements: error.requirements)
     rescue CommandRenderer::UnsupportedOperation
       check(finding, :blocked, :unsupported_setting)
-    rescue ArgumentError
+    rescue InvalidCommandParameter
       check(finding, :blocked, :invalid_command_parameter)
     end
 
@@ -260,10 +260,10 @@ module Baseline
       steps.concat(rendered)
       check(finding, :planned, nil, operation_ids: proposed.map(&:id))
     rescue TargetRemediation::Blocked => error
-      check(finding, :blocked, error.reason)
+      check(finding, :blocked, error.reason, requirements: error.requirements)
     rescue CommandRenderer::UnsupportedOperation
       check(finding, :blocked, :unsupported_setting)
-    rescue ArgumentError
+    rescue InvalidCommandParameter
       check(finding, :blocked, :invalid_command_parameter)
     end
 
@@ -293,7 +293,7 @@ module Baseline
       check(finding, :blocked, error.reason, requirements: error.requirements)
     rescue CommandRenderer::UnsupportedOperation
       check(finding, :blocked, :unsupported_setting)
-    rescue ArgumentError
+    rescue InvalidCommandParameter
       check(finding, :blocked, :invalid_command_parameter)
     end
 
@@ -312,7 +312,7 @@ module Baseline
         operation_ids: [ operation.id ], requirements: unresolved)
     rescue CommandRenderer::UnsupportedOperation
       check(finding, :blocked, :unsupported_setting)
-    rescue ArgumentError
+    rescue InvalidCommandParameter
       check(finding, :blocked, :invalid_command_parameter)
     end
 

@@ -39,7 +39,7 @@ module Baseline
         end
         address = operation.identity.fetch("address")
         if /[\[\]%]/.match?(address) || %w[source source-port vpn-instance ipv6 domain].include?(address.downcase)
-          raise ArgumentError, "Unsupported address spelling"
+          raise InvalidCommandParameter, "Unsupported address spelling"
         end
         vrf = operation.scope.fetch("vrf")
         target = "#{vrf == 'default' ? '' : "vpn-instance #{vrf} "}#{address.include?(':') ? 'ipv6 ' : ''}#{address}"

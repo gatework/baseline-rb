@@ -65,7 +65,7 @@ module Baseline
     rescue Blocked => error
       checks = [ finding, *related ].to_h { |item| [ item.id, { status: :blocked, reason: error.reason, requirements: error.requirements } ] }
       Result.new(operations: [].freeze, steps: [].freeze, checks: CtxParser::Immutable.copy(checks))
-    rescue CommandRenderer::UnsupportedOperation, ArgumentError
+    rescue CommandRenderer::UnsupportedOperation, InvalidCommandParameter
       checks = [ finding, *related ].to_h { |item| [ item.id, { status: :blocked, reason: :unsupported_setting } ] }
       Result.new(operations: [].freeze, steps: [].freeze, checks: CtxParser::Immutable.copy(checks))
     end

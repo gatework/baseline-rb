@@ -19,6 +19,8 @@ module Baseline
       authentication_chain_evidence_required: "管理认证链尚有未解析的域、方案、端点或 VTY 引用，需要先补充证据",
       resource_binding_changes_required: "需要批准绑定变更范围、明确保留或迁移的关系，并完成对应厂商命令验证",
       syslog_reference_match_required: "缺少已存在且已解析的日志匹配项，不能创建或猜测过滤条件",
+      syslog_tls_peer_compatibility_required: "修改加密日志端点前需要核验对端和证书兼容性",
+      missing_syslog_parameters: "缺少日志目标参数，请补齐所列的传输和格式设置",
       syslog_shared_scope_required: "共享日志匹配项需要明确批准全部规则和 zone 消费者",
       syslog_consumer_scope_mismatch: "批准的消费者集合或日志谓词与共享匹配项的完整范围不一致",
       syslog_reference_source_unresolved: "日志匹配项没有批准的来源或已迁移去向，需核对成员证据",

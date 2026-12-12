@@ -74,7 +74,7 @@ module Baseline
       end
       if operation.kind == "ntp.authentication"
         unless verified_ntp_authentication_operation_ids.is_a?(Array) && verified_ntp_authentication_operation_ids.all? { |id| id.is_a?(String) && /\A[0-9a-f]{64}\z/.match?(id) }
-          raise ArgumentError, "Invalid verified NTP authentication operations"
+          raise InvalidCommandParameter, "Invalid verified NTP authentication operations"
         end
         command = self.class::NTP_AUTHENTICATION_COMMANDS[operation.after]
         raise UnsupportedOperation, "ntp_authentication_preconditions_unverified" unless command && verified_ntp_authentication_operation_ids.include?(operation.id)
@@ -94,7 +94,7 @@ module Baseline
       if id == "ssh.vty_ssh_only" && self.class::VTY_PROTOCOL_COMMAND && operation.after == true
         view = operation.scope["vty"]
         unless AccessApproval.vty_range(view)
-          raise ArgumentError, "Invalid VTY view"
+          raise InvalidCommandParameter, "Invalid VTY view"
         end
         return [ CommandStep.new(view: [ view ], command: self.class::VTY_PROTOCOL_COMMAND, phase: operation.phase, operation_id: operation.id) ]
       end
@@ -110,7 +110,7 @@ module Baseline
         [ "#{self.class::SNMP_VERSION_REMOVAL} #{removed.join(' ')}" ]
       elsif self.class::SOURCE_COMMANDS.key?(id)
         value = source_interface(operation.after)
-        raise ArgumentError, "Invalid interface parameter" unless value
+        raise InvalidCommandParameter, "Invalid interface parameter" unless value
         [ "#{self.class::SOURCE_COMMANDS.fetch(id)} #{value}" ]
       elsif id == "ssh.versions" && self.class::SSH_VERSION_TWO && operation.after.include?("2")
         [ self.class::SSH_VERSION_TWO ]

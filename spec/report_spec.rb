@@ -66,6 +66,18 @@ RSpec.describe Baseline::Report do
     expect(report).not_to be_compliant
     expect(report).not_to be_complete
     expect(report.status).to eq(:unknown)
+    expect(report.findings.first.explanation).not_to eq("满足基线要求")
+    expect(report.to_text).not_to include("满足基线要求")
+  end
+
+  it "owns a snapshot of the supplied fingerprint without freezing the caller string" do
+    original = assess({ "ssh.enabled" => { "expected" => true } })
+    fingerprint = original.policy_sha256.dup
+    report = described_class.new(configuration: original.configuration, policy_sha256: fingerprint,
+      findings: original.findings, context: {})
+    fingerprint.clear
+    expect(report.policy_sha256).to eq(original.policy_sha256)
+    expect(report.policy_sha256).to be_frozen
   end
 
   it "escapes terminal controls even for an unsupported caller-supplied platform" do

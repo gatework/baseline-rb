@@ -7,8 +7,12 @@ module Baseline
   module ResourceComparison
     # 返回评估状态和结构化差异，损坏外部事实不能冒充已知空集。
     def self.call(kind:, actual:, expected:, managed_scopes:)
-      ResourceSchema.validate_expected!(kind, actual)
-      ResourceSchema.validate_expected!(kind, expected)
+      begin
+        ResourceSchema.validate_expected!(kind, actual)
+        ResourceSchema.validate_expected!(kind, expected)
+      rescue ArgumentError
+        return [ :unknown, :fact_type_mismatch ]
+      end
       expected = ResourceSchema.normalize_objects(kind, expected)
       actual = ResourceSchema.normalize_objects(kind, actual)
       actual_by_key = actual.to_h { |object| [ [ object["scope"], object["identity"] ], object ] }
@@ -17,28 +21,20 @@ module Baseline
       missing, changed, unresolved, bindings = [], [], [], []
       expected.each do |object|
         observed = actual_by_key[[ object["scope"], object["identity"] ]]
-        if observed.nil?
+        unless observed
           missing << object
-        else
-          desired = object.fetch("attributes", {})
-          attributes = observed["scope"].merge(observed.fetch("attributes", {})).merge(observed["identity"])
-          unknown = desired.keys.reject { |key| attributes.key?(key) }
-          unresolved << { identity: object["identity"], scope: object["scope"], fields: unknown } if unknown.any?
-          if desired.any? { |key, value| attributes.key?(key) && attributes[key] != value }
-            changed << { identity: object["identity"], scope: object["scope"], expected: desired, actual: attributes.slice(*desired.keys) }
-          end
-          if object.key?("bindings")
-            if observed.key?("bindings")
-              difference = ResourceBindings.compare(observed["bindings"], object["bindings"])
-              unresolved << { identity: object["identity"], scope: object["scope"], fields: [ kind == "tacacs.endpoint" ? "bindings.selected" : "bindings.flags" ] } if difference[:unresolved].any?
-              if difference.except(:unresolved).values.any?(&:any?)
-                bindings << { identity: object["identity"], scope: object["scope"], **difference.except(:unresolved) }
-              end
-            else
-              unresolved << { identity: object["identity"], scope: object["scope"], fields: [ "bindings" ] }
-            end
-          end
+          next
         end
+        key = { identity: object.fetch("identity"), scope: object.fetch("scope") }
+        desired = object.fetch("attributes", {})
+        attributes = observed.fetch("scope").merge(observed.fetch("attributes", {})).merge(observed.fetch("identity"))
+        unknown = desired.keys - attributes.keys
+        unresolved << key.merge(fields: unknown) if unknown.any?
+        if desired.any? { |field, value| attributes.key?(field) && attributes[field] != value }
+          changed << key.merge(expected: desired, actual: attributes.slice(*desired.keys))
+        end
+        next unless object.key?("bindings")
+        compare_bindings(kind, key, observed["bindings"], object.fetch("bindings"), differences: bindings, unresolved: unresolved)
       end
       unexpected = actual.select do |object|
         managed.key?(object["scope"]) && !expected_keys.key?([ object["scope"], object["identity"] ])
@@ -53,8 +49,21 @@ module Baseline
       end
       details[:unresolved] = unresolved if unresolved.any?
       [ passed ? :pass : :fail, passed ? nil : :deviation, details ]
-    rescue ArgumentError
-      [ :unknown, :fact_type_mismatch ]
     end
+
+    def self.compare_bindings(kind, key, actual, expected, differences:, unresolved:)
+      if actual.nil?
+        unresolved << key.merge(fields: [ "bindings" ])
+        return
+      end
+
+      changes = ResourceBindings.compare(actual, expected)
+      if changes.delete(:unresolved).any?
+        field = kind == "tacacs.endpoint" ? "bindings.selected" : "bindings.flags"
+        unresolved << key.merge(fields: [ field ])
+      end
+      differences << key.merge(changes) if changes.values.any?(&:any?)
+    end
+    private_class_method :compare_bindings
   end
 end

@@ -59,6 +59,8 @@ module Baseline
         { status: :blocked, reason: error.reason, operation_ids: [], requirements: error.requirements }
       rescue CommandRenderer::UnsupportedOperation
         { status: :blocked, reason: :unsupported_setting, operation_ids: [], requirements: [] }
+      rescue InvalidCommandParameter
+        { status: :blocked, reason: :invalid_command_parameter, operation_ids: [], requirements: [] }
       end
 
       # Telnet 受阻不应抹掉其他独立服务；未知服务也不能进入操作的目标集合。
@@ -76,6 +78,8 @@ module Baseline
             operations << operation
           rescue CommandRenderer::UnsupportedOperation
             reason ||= :unsupported_setting
+          rescue InvalidCommandParameter
+            reason ||= :invalid_command_parameter
           end
         end
         reason ||= :service_state_unknown if unknown.any?

@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require_relative "snmp_group_migration_schema"
+require_relative "invalid_command_parameter"
 
 module Baseline
   # 非秘密权限命令只能来自完整迁移计划，禁止独立假定用户材料与共享范围已核验。
@@ -9,7 +10,7 @@ module Baseline
 
     def render_snmp_permission(operation, verified_ids:)
       unless verified_ids.is_a?(Array) && verified_ids.all? { |id| id.is_a?(String) && /\A[0-9a-f]{64}\z/.match?(id) }
-        raise ArgumentError, "Invalid verified SNMP permission operations"
+        raise InvalidCommandParameter, "Invalid verified SNMP permission operations"
       end
       profile = operation.scope.fetch("syntax_profile")
       unless self.class::SNMP_PERMISSION_PROFILES.include?(profile) && verified_ids.include?(operation.id)
@@ -33,7 +34,7 @@ module Baseline
             next unless fields.key?(field)
             value = fields[field]
             numeric = /\A\d+\z/.match?(value)
-            raise ArgumentError, "Invalid SNMP permission ACL" if numeric && !value.to_i.between?(2000, 3999)
+            raise InvalidCommandParameter, "Invalid SNMP permission ACL" if numeric && !value.to_i.between?(2000, 3999)
             keyword = field == "acl" ? "acl" : "acl ipv6"
             qualifier = profile == "comware7" && !numeric ? "name " : ""
             tail << "#{keyword} #{qualifier}#{value}"

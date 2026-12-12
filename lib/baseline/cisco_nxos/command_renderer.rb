@@ -21,7 +21,7 @@ module Baseline
       def render(operation, verified_aaa_operation_ids: [], verified_snmp_service_operation_ids: [], **options)
         if operation.kind == "setting" && operation.identity["rule"] == "ssh.vty_ssh_only"
           unless operation.scope.empty? && operation.before == false && operation.after == true
-            raise ArgumentError, "Invalid native management transport operation"
+            raise InvalidCommandParameter, "Invalid native management transport operation"
           end
           return [ CommandStep.new(view: [], command: DISABLE_COMMANDS.fetch("telnet"), phase: operation.phase, operation_id: operation.id) ]
         end
@@ -30,7 +30,7 @@ module Baseline
             raise UnsupportedOperation, "snmp_service_preconditions_unverified"
           end
           unless operation.scope.empty? && [ true, false ].include?(operation.before) && [ true, false ].include?(operation.after) && operation.before != operation.after
-            raise ArgumentError, "Invalid native SNMP service operation"
+            raise InvalidCommandParameter, "Invalid native SNMP service operation"
           end
           command = operation.after ? "snmp-server protocol enable" : "no snmp-server protocol enable"
           return [ CommandStep.new(view: [], command: command, phase: operation.phase, operation_id: operation.id) ]

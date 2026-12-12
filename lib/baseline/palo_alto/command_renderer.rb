@@ -18,7 +18,7 @@ module Baseline
       def render(operation, verified_syslog_operation_ids: [], **context)
         if %w[syslog.destination syslog.reference].include?(operation.kind)
           unless verified_syslog_operation_ids.is_a?(Array) && verified_syslog_operation_ids.all? { |id| id.is_a?(String) && /\A[0-9a-f]{64}\z/.match?(id) }
-            raise ArgumentError, "Invalid verified Syslog operations"
+            raise InvalidCommandParameter, "Invalid verified Syslog operations"
           end
           raise UnsupportedOperation, "syslog_preconditions_unverified" unless verified_syslog_operation_ids.include?(operation.id)
         end
@@ -95,7 +95,7 @@ module Baseline
           raise UnsupportedOperation, "unsupported_panos_ntp_slot"
         end
         unless verified_slots.is_a?(Array) && (verified_slots - %w[primary-ntp-server secondary-ntp-server]).empty?
-          raise ArgumentError, "Invalid verified NTP slots"
+          raise InvalidCommandParameter, "Invalid verified NTP slots"
         end
         if operation.action == :replace && operation.before["authenticated"] == true &&
             operation.before["address"] != operation.after["address"] && !verified_slots.include?(name)

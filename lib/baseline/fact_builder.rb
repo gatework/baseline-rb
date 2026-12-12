@@ -20,7 +20,7 @@ module Baseline
       @values, @sources, @issues, @acls = {}, {}, issues.dup, {}
       @resources = {}
       @resource_kinds = []
-      @vtys, @communities, @snmp_users, @credentials = [], [], [], []
+      @vtys, @communities, @snmp_users, @credentials = [].freeze, [], [], []
       @credential_lines = {}
       @snmp_groups = {}
       @snmp_group_issues = []

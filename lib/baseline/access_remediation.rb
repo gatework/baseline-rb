@@ -2,12 +2,13 @@
 
 require_relative "configuration_operation"
 require_relative "target_remediation"
+require_relative "operation_result"
 
 module Baseline
   # 在端点有效来源与批准上限之间构造专用 ACL，不改写已有共享对象。
   class AccessRemediation
     IDS = %w[management.acl_bound management.acl_restricted management.sources].freeze
-    Result = Data.define(:operations, :details)
+    class Result < OperationResult; end
 
     # 使用同一审计所绑定的批准参数。
     def initialize(policy:, reserved_identifiers: nil)

@@ -2,12 +2,13 @@
 
 require_relative "configuration_operation"
 require_relative "target_remediation"
+require_relative "operation_result"
 
 module Baseline
   # 通过额外全局过滤收紧所有主体，不重写含秘密的用户或团体字声明。
   class SnmpAccessRemediation
     IDS = %w[snmp.acl_bound snmp.acl_restricted snmp.sources].freeze
-    Result = Data.define(:operations, :details)
+    class Result < OperationResult; end
 
     # 与审计共用策略及输入标识占用证据。
     def initialize(policy:, reserved_identifiers: nil)

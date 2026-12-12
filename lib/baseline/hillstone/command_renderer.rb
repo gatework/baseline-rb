@@ -17,7 +17,7 @@ module Baseline
       def render(operation, verified_ntp_operation_ids: [], **context)
         if operation.kind == "ntp.server"
           unless verified_ntp_operation_ids.is_a?(Array) && verified_ntp_operation_ids.all? { |id| id.is_a?(String) && /\A[0-9a-f]{64}\z/.match?(id) }
-            raise ArgumentError, "Invalid verified NTP operations"
+            raise InvalidCommandParameter, "Invalid verified NTP operations"
           end
           raise UnsupportedOperation, "ntp_preconditions_unverified" unless verified_ntp_operation_ids.include?(operation.id)
           return render_stoneos_ntp(operation)
@@ -31,7 +31,7 @@ module Baseline
       def render_stoneos_ntp(operation)
         address = operation.identity.fetch("address")
         if address.bytesize > 127 || /[\[\]%]/.match?(address) || %w[key source prefer vrouter].include?(address.downcase)
-          raise ArgumentError, "Invalid StoneOS NTP address"
+          raise InvalidCommandParameter, "Invalid StoneOS NTP address"
         end
         [ operation.before, operation.after ].compact.each do |fields|
           unless (fields.keys - %w[vrf source prefer key_id vrf_explicit]).empty? && (!fields.key?("key_id") || fields["key_id"] <= 65_535)
@@ -63,7 +63,7 @@ module Baseline
           raise UnsupportedOperation, "incomplete_stoneos_syslog_identity"
         end
         address = identity.fetch("address")
-        raise ArgumentError, "Invalid address spelling" if /[\[\]%]/.match?(address)
+        raise InvalidCommandParameter, "Invalid address spelling" if /[\[\]%]/.match?(address)
         route = if scope.key?("source")
           " source-interface #{scope['source']}"
         elsif scope["vrf"] != "default" || scope["vrf_mode"] == "named"

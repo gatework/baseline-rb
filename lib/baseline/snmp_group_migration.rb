@@ -2,11 +2,12 @@
 
 require_relative "target_remediation"
 require_relative "snmp_group_migration_schema"
+require_relative "operation_result"
 
 module Baseline
   # 创建新只读组、迁移完整用户集合、最后删除旧组，避免组删除连带丢失材料。
   class SnmpGroupMigration
-    Result = Data.define(:operations, :details)
+    class Result < OperationResult; end
     Blocked = TargetRemediation::Blocked
 
     def initialize(policy:) = @policy = policy
@@ -89,10 +90,10 @@ module Baseline
       block!(:capacity_confirmation_required, "available_snmp_group_slots") unless slots
       required = operations.count { |operation| operation.action == :add }
       raise Blocked, :capacity_exceeded if required > slots
-      Result.new(operations: operations.freeze, details: CtxParser::Immutable.copy({ migrated_groups: migrations.size,
+      Result.new(operations: operations, details: { migrated_groups: migrations.size,
         migrated_users: operations.count { |operation| operation.kind == "snmp.user_group" }, preserved_material: true,
         required_group_slots: required, available_group_slots: slots,
-        verification_scope: :complete_configured_principals_and_external_native_transition }))
+        verification_scope: :complete_configured_principals_and_external_native_transition })
     end
 
     private

@@ -31,7 +31,7 @@ module Baseline
           raise UnsupportedOperation, "unsupported_syslog_identity"
         end
         address = operation.identity.fetch("address")
-        raise ArgumentError, "Unsupported address spelling" if /[\[\]%]/.match?(address)
+        raise InvalidCommandParameter, "Unsupported address spelling" if /[\[\]%]/.match?(address)
         family = begin
           IPAddr.new(address).ipv6? ? "ipv6 " : ""
         rescue IPAddr::Error

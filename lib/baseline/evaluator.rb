@@ -59,17 +59,28 @@ module Baseline
       end
       attributes[:actual] = actual
       status, reason, details = compare(rule, actual, expected)
-      attributes[:details] = details if rule.operator == :resources_match && details
       # 不完整输入不能证明通过；仅保留补充记录也无法推翻的明确违规。
       if !configuration.complete? && (status == :pass || status == :fail && !conclusive_violation?(rule, actual, expected, configuration))
         status, reason = :unknown, :input_incomplete
       end
-      if status == :fail
-        attributes[:details] = details || differences(rule.operator, actual, expected)
-        # 尚未采集的配置可能补齐缺项，因此不将缺项作为已确认偏差展示。
-        attributes[:details].delete(:missing) unless configuration.complete?
+      if status == :fail || rule.operator == :resources_match
+        details ||= differences(rule.operator, actual, expected)
+        attributes[:details] = configuration.complete? ? details : observed_differences(details)
       end
       finding(attributes, status, reason)
+    end
+
+    # 尚未采集的配置可能补齐对象或其绑定，保留已观察到的差异和核验范围。
+    def observed_differences(details)
+      observed = details.except(:missing)
+      bindings = observed.delete(:binding_differences)
+      return observed unless bindings
+
+      changes = bindings.filter_map do |difference|
+        difference.except(:missing) if difference[:changed].any? || difference[:unexpected].any?
+      end
+      observed[:binding_differences] = changes if changes.any?
+      observed
     end
 
     # 采集尚未完成时，仅报告后续缺失记录也无法推翻的明确违规。
@@ -160,13 +171,17 @@ module Baseline
         when :set_equals then actual.uniq.sort == expected.sort
         when :count_at_least then actual.uniq.size >= expected
         when :networks_within
-          outside = Acl.unapproved_networks(actual, expected)
-          details = { outside_approved: outside }
-          outside.empty?
+          return compare_networks(actual, expected)
         end
       end
-      [ passed ? :pass : :fail, passed ? nil : :deviation, details ]
-    rescue ArgumentError, IPAddr::InvalidAddressError
+      [ passed ? :pass : :fail, passed ? nil : :deviation ]
+    end
+
+    def compare_networks(actual, expected)
+      outside = Acl.unapproved_networks(actual, expected)
+      return [ :pass, nil ] if outside.empty?
+      [ :fail, :deviation, { outside_approved: outside } ]
+    rescue Acl::UnsupportedAddressFamily, IPAddr::Error
       [ :unknown, :unsupported_address_family ]
     end
 

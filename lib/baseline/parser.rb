@@ -31,13 +31,21 @@ module Baseline
 
     private
 
+    # 只在输入转换边界识别无效文本，领域方法中的参数错误应由调用方发现。
+    def configuration_text(text)
+      CtxParser::Input.text(text, encoding: :utf8, max_bytes: 16 * 1024 * 1024)
+    rescue ArgumentError, EncodingError
+      nil
+    end
+
+    def invalid_configuration
+      CtxParser::Result.new(status: :failed, issues: [ { code: :invalid_configuration } ])
+    end
+
     # 解释当前命令回显，保留不支持或格式错误的证据。
     def parse_output(text, complete:)
-      begin
-        text = CtxParser::Input.text(text, encoding: :utf8, max_bytes: 16 * 1024 * 1024)
-      rescue ArgumentError, EncodingError
-        return CtxParser::Result.new(status: :failed, issues: [ { code: :invalid_configuration } ])
-      end
+      text = configuration_text(text)
+      return invalid_configuration unless text
       read_configuration(text, document_class: document_class)
       issues = document.issues.dup
       if (!complete || issues.any?) && exclude_incomplete_final_line

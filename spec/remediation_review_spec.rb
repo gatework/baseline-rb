@@ -30,6 +30,7 @@ RSpec.describe "Manual remediation review guidance" do
     plan = source_plan
     inverse = plan.review[:rollback][:inverse_operations].first
     expect(plan.review[:rollback][:restores_previous_state]).to be(true)
+    expect(plan.review[:rollback]).to include(rollback_target: :previous_state, inverse_available: true, execution_status: :not_executed)
     expect(plan.review[:rollback][:approved_baseline_status]).to eq(:not_verified)
     expect(plan.review[:rollback][:requires_baseline_revalidation]).to be(true)
     prior = source_plan(before: inverse[:after])
@@ -51,6 +52,7 @@ RSpec.describe "Manual remediation review guidance" do
       expect(plan.review[:validation][:commands]).to be_empty
       expect(plan.review[:persistence]).to include(status: :not_needed, commands: [])
       expect(plan.review[:rollback]).to include(status: :not_applicable, inverse_operations: [], configuration_commands: [])
+      expect(plan.review[:rollback]).to include(rollback_target: :not_applicable, inverse_available: false)
     end
   end
 
@@ -58,6 +60,7 @@ RSpec.describe "Manual remediation review guidance" do
     policy = Baseline::Policy.new("version" => 1, "checks" => { "services.disabled" => { "expected" => [ "telnet" ] } })
     plan = Baseline::Remediation.new(policy: policy).call(configuration: "sysname LAB\ntelnet server enable\n", platform: :h3c, complete: true)
     expect(plan.review[:rollback]).to include(status: :manual_required, inverse_operations: [])
+    expect(plan.review[:rollback]).to include(rollback_target: :previous_state, inverse_available: false, execution_status: :not_executed)
     expect(plan.review[:rollback][:unavailable]).to contain_exactly(include(operation_id: plan.operations.first.id, reason: :native_restore_not_modelled))
     expect(plan.review[:rollback][:configuration_commands]).to be_empty
   end

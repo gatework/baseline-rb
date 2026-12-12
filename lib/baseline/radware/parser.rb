@@ -63,7 +63,8 @@ module Baseline
       end
 
       def parse_output(text, complete:)
-        text = CtxParser::Input.text(text, encoding: :utf8, max_bytes: 16 * 1024 * 1024)
+        text = configuration_text(text)
+        return invalid_configuration unless text
         read_configuration(text, document_class: Document)
         issues = document.issues.dup
         issues << { code: :input_not_confirmed_complete } unless complete
@@ -94,8 +95,6 @@ module Baseline
         UNSUPPORTED_FACTS.each_key { |fact| issues << { code: :unsupported_capability, fact: fact } }
         status = complete && document.issues.empty? ? :complete : :partial
         CtxParser::Result.new(status: status, records: [ { "facts" => facts, "sources" => sources, "resources" => resources } ], issues: issues)
-      rescue ArgumentError, EncodingError
-        CtxParser::Result.new(status: :failed, issues: [ { code: :invalid_configuration } ])
       end
     end
   end
