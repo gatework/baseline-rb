@@ -2,29 +2,29 @@
 
 Changes to the public contract are recorded here. Versions follow Semantic Versioning.
 
-## Unreleased
+## 0.10.0 (2026-12-12)
 
-- Generate conditional Alteon NTP corrections for approved global primary/secondary IPv4 slots on an already enabled service. Verify complete inventory, fixed capacity, joint target policies and safe transition order; retain manual candidate activation, saving and runtime validation. Additional vADC scope invalidates global NTP audit completeness.
+### Platform coverage
 
-- Audit explicit Alteon SNMP access mode and partial per-protocol IPv4 restrictions using the shared native source table. Keep absent or malformed mode, unsupported scopes and ambiguous tables unknown; community and trap settings cannot establish agent versions or complete SNMPv3 permissions.
+- Add a Radware adapter for native Alteon 31.x, 32.x and 33.x exports with a product and version header. It covers 12 metrics fully and 10 partially across NTP, Syslog, TACACS, management services, IPv4 source restrictions and SNMP access. The other 11 metrics remain unsupported.
+- Preserve primary and secondary slot identities, logging transport inheritance, TACACS material evidence and protocol-specific source tables. Keep ambiguous scopes, unobserved runtime states and unresolved authentication priorities unknown. Ignore PEM payloads and incomplete final commands during parsing.
+- Generate Alteon NTP changes for approved global IPv4 slots on an enabled service. Check inventory, two-slot capacity and transition order. Activation, saving and runtime checks remain manual.
+- Plan Cisco IOS and NX-OS NTP authentication transitions using existing trusted keys, complete static references and explicit approval of peer compatibility. Apply approved key-reference changes before activation.
+- Plan NX-OS SNMP protocol changes while preserving existing users and ACLs. Enabling SNMP requires verified access, resolved role and synchronization evidence, and a compliant projected policy.
+- Share one NX-OS Telnet removal operation across SSH-only and disabled-service checks. Require evidence that SSH is enabled and Telnet is explicitly active. Block conflicting policies and retain independent service changes.
 
-- Isolate Alteon text-import PEM bodies from command and version parsing; malformed or truncated imports keep the input partial.
+### Evidence and planning
 
-- Audit Alteon SSH state, partial management-service state and per-protocol IPv4 management sources. Separate SSH on/off from SCP permissions, retain unobservable Telnet/HTTP runtime state, and compare guaranteed/possible source sets without inventing deny-all or protocol coverage. Unknown scopes, ambiguous duplicate rows and unsupported source syntax remain unknown.
+- Preserve explicit Hillstone service denials and detect inconsistent source interfaces across Syslog destinations. Use the final Huawei SNMP version declaration and record its source line. Keep malformed or unmodelled final declarations unknown.
+- Block planning when a Syslog routing scope cannot be resolved. Reject overlapping VTY ranges and fields that do not belong to the approved resource type.
+- Report observed deviations from partial input without asserting that unseen objects or bindings are absent. Distinguish the rollback target, inverse availability and execution status in the review.
+- Publish a reproducible matrix of 33 metrics across seven adapters and the unsupported Centec platform. Add a repository tool for offline backup replay with manifest checks and aggregate output.
 
-- Audit Alteon TACACS primary/secondary endpoints and material presence independently, retaining exact slot identities and explicit attributes. Separate authentication, terminal command authorization and command accounting; newer priority semantics remain unknown until native mapping is verified, and masked/missing secondary material cannot borrow primary evidence.
+### Upgrade notes
 
-- Audit Alteon Syslog destination slots, exact severity/facility/module/port attributes and version-gated transport inheritance. Keep configured objects separate from active destinations; unresolved logging features or defaults cannot certify forwarding, and disabling one feature does not disable every other feature.
-
-- Audit Alteon 31.x/32.x/33.x native NTP primary/secondary slots through the Radware adapter. Require native product/version export evidence, retain slot identities and provenance, distinguish active from disabled configuration, and keep the other 30 metrics and command generation explicitly unsupported.
-
-- Plan Cisco IOS/NX-OS NTP authentication transitions using resolved existing key material, trusted-key declarations, complete static association references and explicit peer compatibility approval. Jointly approved key-reference updates precede activation; unknown dynamic/interface consumers and malformed final controls remain blocked.
-
-- Publish a reproducible 33-metric audit/generation matrix for all six adapters and the two unsupported backup platforms, including aliases, reasons and generation prerequisites. The default verification task rejects stale coverage documentation.
-
-- Plan native NX-OS SNMP protocol enable/disable while preserving users and ACLs. Activation requires verified existing access, resolved role and synchronization evidence, and compliance with the projected SNMP policy; malformed final protocol controls remain unknown.
-
-- Generate native NX-OS SSH-only corrections by disabling explicitly enabled Telnet when SSH is already enabled; preserve AAA, console and ACL configuration without inventing IOS VTY commands. Unknown feature state, partial input and conflicting SSH shutdown requirements remain blocked.
+- Reload existing policies with `Baseline::Policy.load` to check their managed scopes and VTY ranges. `Report#evidence` returns the same object as `Report#configuration`. The JSON field remains `configuration`.
+- Use `CommandRenderer#render` for access operations. The internal `render_access` helper is private. Hillstone NTP planning now uses a dedicated class. Call `Baseline::Remediation` instead of including the old internal module.
+- Invalid command parameters raise `Baseline::InvalidCommandParameter`, a subclass of `ArgumentError`. Unexpected argument errors now propagate to callers.
 
 ## 0.9.0 (2026-10-20)
 

@@ -6,7 +6,7 @@ Policy-driven configuration baseline checks for network devices. It turns previo
 
 ## Features
 
-- Configuration adapters for H3C, Huawei, Cisco IOS/IOS-XE, Cisco NX-OS, Hillstone, and Palo Alto.
+- Configuration adapters for H3C, Huawei, Cisco IOS/IOS-XE, Cisco NX-OS, Hillstone, Palo Alto, and Radware Alteon.
 - SNMP, NTP, Syslog, SSH, management ACLs, services, credential metadata, and TACACS.
 - Declarative YAML policies with host/model/site/role/vendor scopes.
 - Source fingerprints, safe findings, coverage, and readable or structured reports.
@@ -54,6 +54,8 @@ puts report.to_text
 ```
 
 ## Public contract and limits
+
+When upgrading to 0.10.0, load existing policies with `Baseline::Policy.load` to check resource-specific scopes and VTY ranges. `Report#evidence` and `Report#configuration` return the same normalized evidence. JSON reports retain the `configuration` key. See the [upgrade notes](CHANGELOG.md#0100-2026-12-12) for changes to internal renderers and error handling.
 
 `Policy.new(definition)`, `Policy.load(path)`, and `Policy.default` construct validated policies. `Audit.new(policy:).call(configuration:, platform:, complete: false, context: {})` returns a `Report` with `to_text`, `to_h`, `summary`, and `compliant?`. The bundled [policy.yml](policy.yml) is a starting point; organization-specific approved values are intentionally unset.
 

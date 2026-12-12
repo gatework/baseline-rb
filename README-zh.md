@@ -6,7 +6,7 @@
 
 ## 能力
 
-- H3C、Huawei、Cisco IOS/IOS-XE、Cisco NX-OS、Hillstone、Palo Alto 配置适配。
+- H3C、Huawei、Cisco IOS/IOS-XE、Cisco NX-OS、Hillstone、Palo Alto、Radware Alteon 配置适配。
 - SNMP、NTP、Syslog、SSH、管理 ACL、服务、凭据元数据及 TACACS。
 - YAML 声明式策略，可按 host/model/site/role/vendor 选择批准值。
 - 来源指纹、安全判定、覆盖率及可读或结构化报告。
@@ -54,6 +54,8 @@ puts report.to_text
 ```
 
 ## 公开契约与限制
+
+升级到 0.10.0 时，先使用 `Baseline::Policy.load` 检查已有策略的资源作用域和 VTY 范围。`Report#evidence` 和 `Report#configuration` 返回同一份归一化证据，JSON 报告继续使用 `configuration` 字段。内部调用和错误处理的迁移说明见[接口与兼容约定](docs/architecture-zh.md#接口与兼容约定)。
 
 `Policy.new(definition)`、`Policy.load(path)`、`Policy.default` 构造校验后的策略。`Audit.new(policy:).call(configuration:, platform:, complete: false, context: {})` 返回 `Report`，提供 `to_text`、`to_h`、`summary`、`compliant?`。[policy.yml](policy.yml) 是起点，组织批准值有意保留为空，需自行填写。
 
