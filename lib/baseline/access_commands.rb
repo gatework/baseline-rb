@@ -40,8 +40,8 @@ module Baseline
     # VRP 使用 inbound，现代 Comware line 视图省略方向；IOS 保留已批准的 VRF 范围。
     def access_binding_definition(operation, style)
       name, acl = operation.identity.fetch("name"), operation.after.fetch("acl")
-      pattern = style == :vrp ? /\Auser-interface vty \d+(?: \d+)?\z/ : /\Aline vty \d+(?: \d+)?\z/
-      raise CommandRenderer::UnsupportedOperation, "unsupported_vty_view" unless pattern.match?(name)
+      view = style == :vrp ? "user-interface vty" : "line vty"
+      raise CommandRenderer::UnsupportedOperation, "unsupported_vty_view" unless AccessApproval.vty_range(name, views: [ view ])
       validate_acl_identity!(acl, style)
       command = if style == :ios
         unless operation.after.key?("vrf_also")

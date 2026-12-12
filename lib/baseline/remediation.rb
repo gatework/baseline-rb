@@ -35,6 +35,8 @@ module Baseline
           requirements << "local_fallback_on_error_for_remote_authentication" if NxosAaaSchema::IDS[id] == "authentication"
         elsif supported && name == "cisco_nxos" && id == "ssh.vty_ssh_only"
           requirements = %w[complete_configuration existing_ssh_service explicit_native_telnet_feature_state]
+        elsif supported && name == "cisco_nxos" && id == "services.disabled"
+          requirements = %w[existing_ssh_service_for_telnet_removal compatible_management_transport_policy]
         elsif supported && id == "ssh.vty_aaa"
           requirements = AaaChainSchema::APPROVALS + %w[vty_ranges complete_matching_vty_scope existing_approved_management_method_chain
             exact_existing_methods_including_local_case resolved_management_login_roles known_vty_authentication_and_protocols]

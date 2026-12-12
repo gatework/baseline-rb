@@ -154,8 +154,12 @@ module Baseline
         options = parse_server_options(match.post_match, integers: { "port" => 1..65_535, "dscp" => 0..63 },
           names: %w[vpn-instance facility channel filter])
         scope = { "vrf" => text[/\bvpn-instance\s+(\S+)/, 1] || "default" }
+        unless ResourceSchema.token?(scope["vrf"])
+          record_unknown_fact("syslog.destinations", [ entry ], code: :unsupported_resource_identity)
+          return
+        end
         attributes = (options || {}).reject { |key, _| key == "vpn-instance" }
-        complete = !options.nil? && [ *scope.values, *attributes.values.grep(String) ].all? { |value| ResourceSchema.token?(value) }
+        complete = !options.nil? && attributes.values.grep(String).all? { |value| ResourceSchema.token?(value) }
         complete &&= !(text.start_with?("info-center loghost vpn-instance ") && options.key?("vpn-instance"))
         if text[/\bvpn-instance\s+(\S+)/, 1] == "default"
           complete = false
@@ -165,8 +169,6 @@ module Baseline
         attributes["port"] = 514 if complete && !attributes.key?("port")
         attributes["protocol"] = "udp" if complete
         attributes = {} unless complete
-        return unless ResourceSchema.token?(scope["vrf"])
-
         resource = ConfigurationResource.new(kind: "syslog.destination", identity: { "address" => match[1] },
           scope: scope, attributes: attributes, lines: [ entry.line ], complete: complete)
         @fact_builder.record_resource(resource, remove: negative)

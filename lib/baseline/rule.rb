@@ -82,7 +82,7 @@ module Baseline
       @applies_to = CtxParser::Immutable.copy(options.fetch("applies_to", {}))
       if options.key?("managed_scopes")
         raise ArgumentError, "Managed scopes require a resource rule" unless value_type == :resource_set
-        ResourceSchema.validate_scopes!(options["managed_scopes"])
+        ResourceSchema.validate_scopes!(options["managed_scopes"], kind: ResourceSchema::FACTS.key(id))
       end
       @managed_scopes = CtxParser::Immutable.copy(options["managed_scopes"])
       @remediation = CtxParser::Immutable.copy(options.fetch("remediation", {}))

@@ -13,9 +13,7 @@ module Baseline
 
     def self.ranges?(names, syntax_profile: "comware7")
       views = syntax_profile ? [ PROFILES[syntax_profile]&.fetch(:view) ].compact : PROFILES.values.map { |profile| profile[:view] }
-      return false unless names.is_a?(Array) && names.any? && names.all? { |name| name.is_a?(String) && views.any? { |view| name.start_with?("#{view} ") } && AccessApproval.range(name) }
-      ranges = names.map { |name| AccessApproval.range(name) }.sort
-      ranges.each_cons(2).all? { |left, right| left.last < right.first }
+      AccessApproval.disjoint_ranges?(names, views: views)
     end
 
     def self.settings?(value, target: false, syntax_profile: "comware7")
@@ -25,7 +23,7 @@ module Baseline
         protocols?(value["protocols"]) && (target || value["local_protocols"].nil? || protocols?(value["local_protocols"]))
     end
 
-    def self.protocols?(value) = value.is_a?(Array) && value.one? && %w[all ssh telnet].include?(value.first)
+    def self.protocols?(value) = value.is_a?(Array) && value.size == 1 && %w[all ssh telnet].include?(value.first)
 
     # 模式非默认化可使另一项脱离 class；在收敛命令前短暂采用设备缺省协议。
     def self.temporary_rebind?(before, syntax_profile: "comware7")

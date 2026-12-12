@@ -93,7 +93,7 @@ module Baseline
       id = operation.identity.fetch("rule")
       if id == "ssh.vty_ssh_only" && self.class::VTY_PROTOCOL_COMMAND && operation.after == true
         view = operation.scope["vty"]
-        unless view.is_a?(String) && /\A(?:line|user-interface) vty \d+(?: \d+)?\z/.match?(view)
+        unless AccessApproval.vty_range(view)
           raise ArgumentError, "Invalid VTY view"
         end
         return [ CommandStep.new(view: [ view ], command: self.class::VTY_PROTOCOL_COMMAND, phase: operation.phase, operation_id: operation.id) ]

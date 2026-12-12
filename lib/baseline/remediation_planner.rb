@@ -67,8 +67,16 @@ module Baseline
         operations.concat(vty_authentication.operations)
         steps.concat(vty_authentication.steps)
       end
+      telnet = CiscoNxos::TelnetRemediation.new(renderer: @renderer).call(audit)
+      if telnet
+        operations.concat(telnet.operations)
+        steps.concat(telnet.steps)
+      end
       conflicting_access_domains = conflicting_acl_allocations(audit)
       checks = audit.findings.map do |finding|
+        if (planned = telnet&.checks&.[](finding.id))
+          next check(finding, planned.fetch(:status), planned[:reason], **planned.except(:status, :reason))
+        end
         if (planned = ntp_authentication&.checks&.[](finding.id))
           next check(finding, planned.fetch(:status), planned[:reason], **planned.except(:status, :reason))
         end

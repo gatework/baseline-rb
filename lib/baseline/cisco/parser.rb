@@ -167,10 +167,14 @@ module Baseline
         names = nxos? ? %w[use-vrf facility] : %w[vrf transport]
         options = parse_server_options(tail, integers: { "port" => 1..65_535 }, names: names)
         scope = { "vrf" => entry.text[/\b(?:use-vrf|vrf)\s+(\S+)/, 1] || "default" }
+        unless ResourceSchema.token?(scope["vrf"])
+          record_unknown_fact("syslog.destinations", [ entry ], code: :unsupported_resource_identity)
+          return
+        end
         attributes = (options || {}).reject { |key, _| %w[use-vrf vrf].include?(key) }
         attributes["protocol"] = attributes.delete("transport") if attributes.key?("transport")
         attributes["severity"] = severity.to_i if severity
-        complete = !options.nil? && [ *scope.values, *attributes.values.grep(String) ].all? { |value| ResourceSchema.token?(value) }
+        complete = !options.nil? && attributes.values.grep(String).all? { |value| ResourceSchema.token?(value) }
         complete &&= !attributes.key?("protocol") || %w[udp tcp].include?(attributes["protocol"])
         complete &&= !attributes.key?("facility") || /\A(?:local[0-7]|auth|authpriv|cron|daemon|ftp|kernel|lpr|mail|news|syslog|user|uucp)\z/.match?(attributes["facility"])
         unless nxos?
@@ -187,8 +191,6 @@ module Baseline
           end
           negative ? @ios_loghost_variants.delete(identity) : @ios_loghost_variants[identity] = attributes
         end
-        return unless ResourceSchema.token?(scope["vrf"])
-
         resource = ConfigurationResource.new(kind: "syslog.destination", identity: { "address" => match[1] },
           scope: scope, attributes: complete ? attributes : {}, lines: [ entry.line ], complete: complete)
         @fact_builder.record_resource(resource, remove: negative)

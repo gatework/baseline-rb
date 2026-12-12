@@ -209,7 +209,7 @@ Requirements below are capability-level prerequisites. A specific plan may repor
 | management.acl_bound | - | remediation_unmodeled | approved_acl_identity, approved_access_targets, shared_reference_evidence | - |
 | management.acl_restricted | - | remediation_unmodeled | approved_acl_identity, approved_access_targets, shared_reference_evidence | - |
 | management.sources | - | remediation_unmodeled | approved_acl_identity, approved_access_targets, shared_reference_evidence | - |
-| services.disabled | - | - | - | - |
+| services.disabled | - | - | existing_ssh_service_for_telnet_removal, compatible_management_transport_policy | - |
 | credentials.storage | - | credential_rotation_required | credential_object_evidence, approved_replacement_credential, supported_protected_storage_format, manual_rotation_procedure | - |
 | credentials.strength | - | credential_strength_verification_required | credential_object_evidence, external_password_strength_evidence, approved_replacement_for_observed_weak_passwords, manual_rotation_procedure | - |
 | tacacs.minimum_servers | - | remediation_unmodeled | approved_tacacs_targets | - |

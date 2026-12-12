@@ -6,12 +6,30 @@ require_relative "resource_schema"
 module Baseline
   # 批准的目标按实际 VTY 范围声明，不接受任意视图或命令模板。
   module AccessApproval
-    # 返回可比较范围；无界、倒序和视图逃逸均拒绝。
+    # 保留现有调用方使用的端点对，内部用闭区间检查范围。
     def self.range(name)
-      match = name.is_a?(String) && /\A(?:line|user-interface) vty (\d+)(?: (\d+))?\z/.match(name)
-      return unless match
-      first, last = match[1].to_i, (match[2] || match[1]).to_i
-      [ first, last ] if first <= last && last <= 65_535
+      interval = vty_range(name)
+      [ interval.begin, interval.end ] if interval
+    end
+
+    def self.vty_range(name, views: nil)
+      return unless name.is_a?(String)
+      match = /\A((?:line|user-interface) vty) (\d+)(?: (\d+))?\z/.match(name)
+      return unless match && (!views || views.include?(match[1]))
+
+      first = match[2].to_i
+      last = match[3] ? match[3].to_i : first
+      first..last if first <= last && last <= 65_535
+    end
+
+    def self.disjoint_ranges?(names, views: nil)
+      return false unless names.is_a?(Array) && !names.empty?
+      ranges = names.map do |name|
+        interval = vty_range(name, views: views)
+        return false unless interval
+        interval
+      end
+      ranges.sort_by(&:begin).each_cons(2).all? { |left, right| left.end < right.begin }
     end
 
     # 同一 ACL 标识只批准给一个端点，避免意外建立共享生命周期。

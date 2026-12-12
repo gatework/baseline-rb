@@ -21,7 +21,7 @@ module Baseline
       end
       if kind == "setting"
         vty = identity.is_a?(Hash) && identity["rule"] == "ssh.vty_ssh_only" && scope.is_a?(Hash) && scope.keys == [ "vty" ] &&
-          scope["vty"].is_a?(String) && /\A(?:line|user-interface) vty \d+(?: \d+)?\z/.match?(scope["vty"])
+          AccessApproval.vty_range(scope["vty"])
         unless identity.is_a?(Hash) && identity.keys == [ "rule" ] && Rule::DEFINITIONS.key?(identity["rule"]) && action == :set && phase == :update && (scope == {} || vty)
           raise ArgumentError, "Invalid setting operation"
         end

@@ -11,23 +11,28 @@ module Baseline
     NTP_FIELDS = %w[address version key_id prefer source minpoll maxpoll burst iburst normal_sync authenticated].freeze
     TACACS_FIELDS = %w[address port source key_present timeout single_connection].freeze
     IDENTITY_FIELDS = %w[address name protocol port types role priority family].freeze
-    SCOPE_FIELDS = %w[vrf profile source group vrf_mode].freeze
+    SCOPES_BY_KIND = {
+      "syslog.destination" => %w[vrf profile source vrf_mode].freeze,
+      "ntp.association" => %w[vrf vrf_mode].freeze,
+      "tacacs.endpoint" => %w[vrf profile group].freeze
+    }.freeze
+    SCOPE_FIELDS = SCOPES_BY_KIND.values.flatten.uniq.freeze
 
     # 校验完整资源数据，拒绝控制字符及未声明的配置字段。
     def self.validate!(kind:, identity:, scope:, attributes:, lines:, complete:)
       fields = { "syslog.destination" => SYSLOG_FIELDS, "ntp.association" => NTP_FIELDS, "tacacs.endpoint" => TACACS_FIELDS }[kind]
       valid = fields && identity.is_a?(Hash) && !identity.empty? &&
-        (identity.keys - IDENTITY_FIELDS).empty? && scope.is_a?(Hash) && (scope.keys - SCOPE_FIELDS).empty? &&
+        (identity.keys - IDENTITY_FIELDS).empty? && scope.is_a?(Hash) && (scope.keys - SCOPES_BY_KIND.fetch(kind)).empty? &&
         attributes.is_a?(Hash) && (attributes.keys - fields).empty? &&
         lines.is_a?(Array) && lines.all? { |line| line.is_a?(Integer) && line.positive? } &&
         [ true, false ].include?(complete)
       raise ArgumentError, "Invalid configuration resource" unless valid
-      identity_fields, scope_fields, roles = case kind
-      when "syslog.destination" then [ %w[address name protocol port types], %w[vrf profile source vrf_mode], [] ]
-      when "ntp.association" then [ %w[address name role], %w[vrf vrf_mode], %w[server peer] ]
-      when "tacacs.endpoint" then [ %w[address name role priority family], %w[vrf profile group], %w[authentication authorization accounting all] ]
+      identity_fields, roles = case kind
+      when "syslog.destination" then [ %w[address name protocol port types], [] ]
+      when "ntp.association" then [ %w[address name role], %w[server peer] ]
+      when "tacacs.endpoint" then [ %w[address name role priority family], %w[authentication authorization accounting all] ]
       end
-      valid_identity = (identity.keys - identity_fields).empty? && (scope.keys - scope_fields).empty? &&
+      valid_identity = (identity.keys - identity_fields).empty? &&
         (identity.key?("address") ^ identity.key?("name")) &&
         (!identity.key?("role") || roles.include?(identity["role"])) &&
         (kind != "ntp.association" || identity.key?("name") || identity.key?("role")) &&
@@ -113,9 +118,10 @@ module Baseline
     end
 
     # 受管作用域使用精确匹配，不从批准对象推导删除边界。
-    def self.validate_scopes!(scopes)
+    def self.validate_scopes!(scopes, kind: nil)
+      fields = kind.nil? ? SCOPE_FIELDS : SCOPES_BY_KIND.fetch(kind) { raise ArgumentError, "Unknown resource kind" }
       unless scopes.is_a?(Array) && !scopes.empty? && scopes.uniq.size == scopes.size && scopes.all? do |scope|
-        scope.is_a?(Hash) && (scope.keys - SCOPE_FIELDS).empty? &&
+        scope.is_a?(Hash) && (scope.keys - fields).empty? &&
           (!scope.key?("vrf_mode") || scope["vrf"] == "default" && scope["vrf_mode"] == "named") && scope.all? do |key, value|
           %w[group profile].include?(key) ? name?(value) : token?(value)
         end

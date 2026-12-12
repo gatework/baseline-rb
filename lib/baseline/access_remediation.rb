@@ -27,8 +27,7 @@ module Baseline
         block!(:access_endpoint_unresolved)
       end
       grouped = endpoints.group_by { |entry| entry[:name] }
-      ranges = grouped.keys.map { |name| AccessApproval.range(name) }
-      block!(:access_endpoint_unresolved) if ranges.any?(&:nil?) || ranges.sort.each_cons(2).any? { |left, right| left.last >= right.first }
+      block!(:access_endpoint_unresolved) unless AccessApproval.disjoint_ranges?(grouped.keys)
       targets = approved_targets(applicable)
       block!(:access_endpoint_unresolved) unless (targets.keys - grouped.keys).empty?
       block!(:acl_reference_evidence_required) unless @reserved_identifiers.is_a?(Array) && evidence.fact_known?("acl.identifiers")
